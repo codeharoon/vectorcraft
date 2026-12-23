@@ -26,12 +26,12 @@ export default function HomePage() {
   });
 
   return (
-    <>
+    <main className="home-studio-wrap">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <VectorizerStudio routeKey="home" initialDemoId="wolf" />
-    </>
+    </main>
   );
 }

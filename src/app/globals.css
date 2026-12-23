@@ -1186,8 +1186,10 @@ input[type='range'].studio-range::-webkit-slider-thumb:hover {
 }
 
 .site-nav-inner {
+  max-width: 1200px;
+  margin: 0 auto;
   height: 100%;
-  padding: 0 16px;
+  padding: 0 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1288,14 +1290,17 @@ input[type='range'].studio-range::-webkit-slider-thumb:hover {
 }
 
 /* Studio Shell Variants */
-.studio-full {
-  height: calc(100vh - 50px);
-  min-height: 580px;
+.home-studio-wrap {
+  max-width: 1200px;
+  width: 100%;
+  margin: 20px auto 32px;
+  padding: 0 24px;
 }
 
+.studio-full,
 .studio-embedded {
-  height: 660px;
-  min-height: 580px;
+  height: min(640px, calc(100vh - 102px));
+  min-height: 540px;
   border: 1px solid var(--border);
   border-radius: 14px;
   overflow: hidden;

@@ -128,7 +128,7 @@ export const CanvasStage: React.FC<CanvasStageProps> = ({
   }, [result, loadedImage]);
 
   const frameStyle = useMemo<React.CSSProperties>(() => {
-    const baseMax = 520;
+    const baseMax = 430;
     if (aspect >= 1) {
       return { width: `${baseMax}px`, height: `${Math.round(baseMax / aspect)}px` };
     }
