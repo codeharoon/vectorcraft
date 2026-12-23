@@ -1294,10 +1294,12 @@ input[type='range'].studio-range::-webkit-slider-thumb:hover {
 }
 
 .studio-embedded {
-  height: 680px;
-  min-height: 600px;
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
+  height: 660px;
+  min-height: 580px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
 }
 
 .studio-toolbar {
@@ -1347,11 +1349,12 @@ input[type='range'].studio-range::-webkit-slider-thumb:hover {
 
 .seo-hero {
   background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
   padding: 20px 24px 22px;
 }
 
 .seo-hero-inner {
-  max-width: 1280px;
+  max-width: 1200px;
   margin: 0 auto;
 }
 
@@ -1454,8 +1457,14 @@ input[type='range'].studio-range::-webkit-slider-thumb:hover {
   background: var(--accent-soft);
 }
 
+.seo-studio-wrap {
+  max-width: 1200px;
+  margin: 24px auto 0;
+  padding: 0 24px;
+}
+
 .seo-content-container {
-  max-width: 1140px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: 40px 24px 0;
   display: flex;
