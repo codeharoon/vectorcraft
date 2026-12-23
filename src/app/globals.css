@@ -1593,13 +1593,20 @@ input[type='range'].studio-range::-webkit-slider-thumb:hover {
 
 /* Standalone Utility Tool Pages & Hub */
 .tool-page {
-  max-width: 1240px;
+  max-width: 1200px;
   width: 100%;
   margin: 0 auto;
-  padding: 28px 20px 64px;
+  padding: 28px 24px 36px;
   display: flex;
   flex-direction: column;
   gap: 24px;
+}
+
+.tool-dir-wrap {
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 24px 56px;
 }
 
 .tool-hero {
@@ -2276,6 +2283,12 @@ input[type='range'].studio-range::-webkit-slider-thumb:hover {
 .tools-dir-link:hover {
   background: var(--bg-app);
   color: var(--accent);
+}
+
+.tools-dir-link-active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
 }
 
 .tool-badge-tile {

@@ -1,13 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowRight, ChevronRight } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import {
   CONVERTER_SEO_ROUTES,
-  UTILITY_TOOLS,
   getConverterRoute,
-  type ConverterSeoRoute,
 } from '@/data/seoRoutes';
+import { ToolsDirectoryGrid } from '@/components/ToolsDirectoryGrid';
 import { VectorizerStudio } from '@/components/VectorizerStudio';
 import { buildPageMetadata, buildSoftwareJsonLd } from '@/lib/seo';
 
@@ -47,10 +46,6 @@ export default async function ConverterPage({
   const { converter } = await params;
   const route = getConverterRoute(converter);
   if (!route) notFound();
-
-  const relatedConverters = route.relatedSlugs
-    .map((slug) => CONVERTER_SEO_ROUTES.find((r) => r.slug === slug))
-    .filter((r): r is ConverterSeoRoute => Boolean(r));
 
   const jsonLd = buildSoftwareJsonLd({
     name: route.h1,
@@ -157,39 +152,7 @@ export default async function ConverterPage({
           </div>
         </section>
 
-        <section className="seo-section seo-internal-links">
-          <div className="seo-links-col">
-            <h2 className="seo-section-heading">Related format converters</h2>
-            <div className="seo-link-cards">
-              {relatedConverters.map((rel) => (
-                <Link key={rel.slug} href={rel.path} className="seo-link-card">
-                  <div>
-                    <strong>{rel.shortTitle}</strong>
-                    <span>
-                      {rel.inputLabel} → {rel.outputLabel}
-                    </span>
-                  </div>
-                  <ArrowRight size={15} />
-                </Link>
-              ))}
-            </div>
-          </div>
-
-          <div className="seo-links-col">
-            <h2 className="seo-section-heading">Free cleanup &amp; vector tools</h2>
-            <div className="seo-link-cards">
-              {UTILITY_TOOLS.slice(0, 4).map((tool) => (
-                <Link key={tool.id} href={tool.path} className="seo-link-card">
-                  <div>
-                    <strong>{tool.title}</strong>
-                    <span>{tool.badge}</span>
-                  </div>
-                  <ArrowRight size={15} />
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
+        <ToolsDirectoryGrid currentHref={route.path} />
       </div>
     </main>
   );

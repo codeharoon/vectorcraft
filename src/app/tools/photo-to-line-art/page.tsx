@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { ToolsDirectoryGrid } from '@/components/ToolsDirectoryGrid';
 import { LineArtPage } from '@/components/tools/LineArtPage';
 import { buildPageMetadata, buildSoftwareJsonLd } from '@/lib/seo';
 
@@ -21,6 +22,9 @@ export default function Page() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <LineArtPage />
+      <div className="tool-dir-wrap">
+        <ToolsDirectoryGrid currentHref="/tools/photo-to-line-art" />
+      </div>
     </>
   );
 }

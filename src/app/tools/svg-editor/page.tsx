@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { ToolsDirectoryGrid } from '@/components/ToolsDirectoryGrid';
 import { SvgEditorPage } from '@/components/tools/SvgEditorPage';
 import { buildPageMetadata, buildSoftwareJsonLd } from '@/lib/seo';
 
@@ -21,6 +22,9 @@ export default function Page() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <SvgEditorPage />
+      <div className="tool-dir-wrap">
+        <ToolsDirectoryGrid currentHref="/tools/svg-editor" />
+      </div>
     </>
   );
 }

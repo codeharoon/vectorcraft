@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
+import { ToolsDirectoryGrid } from '@/components/ToolsDirectoryGrid';
 import { CONVERTER_SEO_ROUTES, UTILITY_TOOLS } from '@/data/seoRoutes';
 import { buildPageMetadata, buildSoftwareJsonLd } from '@/lib/seo';
 
@@ -45,6 +46,8 @@ export default function ToolsHubPage() {
           </Link>
         </div>
       </header>
+
+      <ToolsDirectoryGrid showHubLink={false} />
 
       <section className="hub-section">
         <h2 className="seo-section-heading">

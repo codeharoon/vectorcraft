@@ -117,7 +117,15 @@ const DIRECTORY_COLUMNS: ToolDirColumn[] = [
   },
 ];
 
-export function ToolsDirectoryGrid() {
+interface ToolsDirectoryGridProps {
+  showHubLink?: boolean;
+  currentHref?: string;
+}
+
+export function ToolsDirectoryGrid({
+  showHubLink = true,
+  currentHref,
+}: ToolsDirectoryGridProps) {
   return (
     <section className="tools-dir-section" aria-label="All Free VectorCraft Tools">
       <div className="tools-dir-header">
@@ -127,9 +135,11 @@ export function ToolsDirectoryGrid() {
             Every converter and cleanup utility runs free with zero login and zero watermarks.
           </p>
         </div>
-        <Link href="/tools" className="btn btn-secondary btn-sm" style={{ textDecoration: 'none' }}>
-          View Full Hub →
-        </Link>
+        {showHubLink && (
+          <Link href="/tools" className="btn btn-secondary btn-sm" style={{ textDecoration: 'none' }}>
+            View Full Hub →
+          </Link>
+        )}
       </div>
 
       <div className="tools-dir-grid">
@@ -139,24 +149,31 @@ export function ToolsDirectoryGrid() {
               <div key={group.heading} className="tools-dir-group">
                 <h3 className="tools-dir-heading">{group.heading}</h3>
                 <ul className="tools-dir-list">
-                  {group.items.map((item) => (
-                    <li key={item.href}>
-                      <Link href={item.href} className="tools-dir-link">
-                        <span
-                          className="tool-badge-tile"
-                          style={{ backgroundColor: item.color }}
-                          aria-hidden="true"
+                  {group.items.map((item) => {
+                    const isActive = currentHref === item.href;
+                    return (
+                      <li key={item.href}>
+                        <Link
+                          href={item.href}
+                          className={`tools-dir-link${isActive ? ' tools-dir-link-active' : ''}`}
+                          aria-current={isActive ? 'page' : undefined}
                         >
-                          {item.icon ? (
-                            item.icon
-                          ) : (
-                            <span className="tool-badge-code">{item.badgeText}</span>
-                          )}
-                        </span>
-                        <span className="tools-dir-label">{item.label}</span>
-                      </Link>
-                    </li>
-                  ))}
+                          <span
+                            className="tool-badge-tile"
+                            style={{ backgroundColor: item.color }}
+                            aria-hidden="true"
+                          >
+                            {item.icon ? (
+                              item.icon
+                            ) : (
+                              <span className="tool-badge-code">{item.badgeText}</span>
+                            )}
+                          </span>
+                          <span className="tools-dir-label">{item.label}</span>
+                        </Link>
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
             ))}
