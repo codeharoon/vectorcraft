@@ -1,8 +1,11 @@
 import type { MetadataRoute } from 'next';
 import { CONVERTER_SEO_ROUTES, UTILITY_TOOLS } from '@/data/seoRoutes';
+import { fetchPublishedPosts } from '@/lib/blogApi';
 import { SITE_URL } from '@/lib/seo';
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const dynamic = 'force-dynamic';
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
 
   const base: MetadataRoute.Sitemap = [
@@ -17,6 +20,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: now,
       changeFrequency: 'weekly',
       priority: 0.95,
+    },
+    {
+      url: `${SITE_URL}/blog`,
+      lastModified: now,
+      changeFrequency: 'daily',
+      priority: 0.9,
     },
   ];
 
@@ -34,5 +43,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.85,
   }));
 
-  return [...base, ...converters, ...tools];
+  const { posts } = await fetchPublishedPosts();
+  const blogUrls: MetadataRoute.Sitemap = posts.map((post) => ({
+    url: `${SITE_URL}/blog/${post.slug}`,
+    lastModified: new Date(post.updatedAt || post.publishedAt || now),
+    changeFrequency: 'monthly',
+    priority: 0.8,
+  }));
+
+  return [...base, ...converters, ...tools, ...blogUrls];
 }

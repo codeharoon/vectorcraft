@@ -117,6 +117,58 @@ const DIRECTORY_COLUMNS: ToolDirColumn[] = [
   },
 ];
 
+interface ToolsDirectoryColumnsProps {
+  currentHref?: string;
+  onItemClick?: () => void;
+}
+
+export function ToolsDirectoryColumns({
+  currentHref,
+  onItemClick,
+}: ToolsDirectoryColumnsProps) {
+  return (
+    <div className="tools-dir-grid">
+      {DIRECTORY_COLUMNS.map((col, colIdx) => (
+        <div key={colIdx} className="tools-dir-col">
+          {col.groups.map((group) => (
+            <div key={group.heading} className="tools-dir-group">
+              <h3 className="tools-dir-heading">{group.heading}</h3>
+              <ul className="tools-dir-list">
+                {group.items.map((item) => {
+                  const isActive = currentHref === item.href;
+                  return (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        className={`tools-dir-link${isActive ? ' tools-dir-link-active' : ''}`}
+                        aria-current={isActive ? 'page' : undefined}
+                        onClick={onItemClick}
+                      >
+                        <span
+                          className="tool-badge-tile"
+                          style={{ backgroundColor: item.color }}
+                          aria-hidden="true"
+                        >
+                          {item.icon ? (
+                            item.icon
+                          ) : (
+                            <span className="tool-badge-code">{item.badgeText}</span>
+                          )}
+                        </span>
+                        <span className="tools-dir-label">{item.label}</span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 interface ToolsDirectoryGridProps {
   showHubLink?: boolean;
   currentHref?: string;
@@ -142,44 +194,7 @@ export function ToolsDirectoryGrid({
         )}
       </div>
 
-      <div className="tools-dir-grid">
-        {DIRECTORY_COLUMNS.map((col, colIdx) => (
-          <div key={colIdx} className="tools-dir-col">
-            {col.groups.map((group) => (
-              <div key={group.heading} className="tools-dir-group">
-                <h3 className="tools-dir-heading">{group.heading}</h3>
-                <ul className="tools-dir-list">
-                  {group.items.map((item) => {
-                    const isActive = currentHref === item.href;
-                    return (
-                      <li key={item.href}>
-                        <Link
-                          href={item.href}
-                          className={`tools-dir-link${isActive ? ' tools-dir-link-active' : ''}`}
-                          aria-current={isActive ? 'page' : undefined}
-                        >
-                          <span
-                            className="tool-badge-tile"
-                            style={{ backgroundColor: item.color }}
-                            aria-hidden="true"
-                          >
-                            {item.icon ? (
-                              item.icon
-                            ) : (
-                              <span className="tool-badge-code">{item.badgeText}</span>
-                            )}
-                          </span>
-                          <span className="tools-dir-label">{item.label}</span>
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            ))}
-          </div>
-        ))}
-      </div>
+      <ToolsDirectoryColumns currentHref={currentHref} />
     </section>
   );
 }

@@ -22,6 +22,7 @@ from app.engine.quantize import quantize_image_bytes
 from app.engine.store import JobStore
 from app.engine.tracer import trace_quantized_grid
 from app.routes_batch import router as batch_router
+from app.routes_blog import router as blog_router
 from app.routes_phase2 import router as phase2_router
 from app.routes_tools import router as tools_router
 from app.schemas import (
@@ -39,7 +40,7 @@ MAX_UPLOAD_BYTES = 30 * 1024 * 1024  # 30 MB
 app = FastAPI(
     title="VectorCraft API",
     description="Python FastAPI image-to-vector engine & free maker/cleanup toolkit with shared-boundary Vector Graph tracing and SVG/DXF/PDF/EPS/PNG export.",
-    version="1.3.0",
+    version="1.4.0",
     docs_url="/api/docs",
     openapi_url="/api/openapi.json",
 )
@@ -55,6 +56,7 @@ app.add_middleware(
 app.include_router(tools_router)
 app.include_router(phase2_router)
 app.include_router(batch_router)
+app.include_router(blog_router)
 
 job_store = JobStore(max_items=32)
 

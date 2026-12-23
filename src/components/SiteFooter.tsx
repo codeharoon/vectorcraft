@@ -61,9 +61,9 @@ export function SiteFooter() {
               <li><Link href="/tools/signature-to-vector">Signature to Vector</Link></li>
               <li><Link href="/tools/svg-to-png">SVG to PNG (DPI)</Link></li>
               <li><Link href="/tools/favicon-generator">Favicon &amp; App Icon Pack</Link></li>
+              <li><Link href="/blog">Blog &amp; Guides</Link></li>
               <li><Link href="/tools">All 24 Free Tools</Link></li>
               <li><a href="/sitemap.xml">Sitemap</a></li>
-              <li><a href="/llms.txt">LLMs Index</a></li>
             </ul>
           </div>
         </div>
@@ -71,6 +71,7 @@ export function SiteFooter() {
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} VectorCraft. All tools free for personal &amp; commercial projects.</span>
           <div className="footer-bottom-links">
+            <Link href="/blog">Blog</Link>
             <Link href="/tools">Tools Directory</Link>
             <a href="/sitemap.xml">XML Sitemap</a>
             <a href="/llms.txt">llms.txt</a>

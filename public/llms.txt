@@ -5,6 +5,7 @@
 ## Core Studio
 - `/` — Full Image-to-Vector Studio with synchronized zoom/pan split comparison, wireframe outlines + anchor nodes, live color palette editor (recolor, hide, merge), outer-mask flood-fill background removal, and 5-format vector export.
 - `/tools` — Complete directory of all 24 free converters and utilities.
+- `/blog` — Practical tutorials and format guides for SVG, EPS, DXF, Vector PDF, Cricut cut layers, logo recovery, and LightBurn laser prep.
 
 ## Raster-to-Vector Format & Maker Converters (12 Dedicated Tools)
 - `/png-to-svg` — Convert transparent PNG logos & graphics into clean multi-color SVG paths.
