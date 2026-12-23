@@ -1,0 +1,45 @@
+import React, { createContext, useCallback, useContext, useState } from 'react';
+import type { VectorizeOptions } from '../engine';
+
+export interface PendingTransfer {
+  blob: Blob;
+  srcUrl: string;
+  filename: string;
+  presetOptions?: Partial<VectorizeOptions>;
+}
+
+interface TransferContextValue {
+  pending: PendingTransfer | null;
+  setTransfer: (item: PendingTransfer) => void;
+  consumeTransfer: () => PendingTransfer | null;
+}
+
+const TransferContext = createContext<TransferContextValue | null>(null);
+
+export const TransferProvider: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
+  const [pending, setPending] = useState<PendingTransfer | null>(null);
+
+  const setTransfer = useCallback((item: PendingTransfer) => {
+    setPending(item);
+  }, []);
+
+  const consumeTransfer = useCallback(() => {
+    const current = pending;
+    setPending(null);
+    return current;
+  }, [pending]);
+
+  return (
+    <TransferContext.Provider value={{ pending, setTransfer, consumeTransfer }}>
+      {children}
+    </TransferContext.Provider>
+  );
+};
+
+export function useTransfer(): TransferContextValue {
+  const ctx = useContext(TransferContext);
+  if (!ctx) throw new Error('useTransfer must be used inside TransferProvider');
+  return ctx;
+}

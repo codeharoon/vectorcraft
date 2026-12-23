@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://vectorcraft.app/sitemap.xml

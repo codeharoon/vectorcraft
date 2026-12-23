@@ -22,6 +22,7 @@ interface ExportModalProps {
   overrides: Record<number, PaletteOverride>;
   baseName: string;
   initialPreset: ExportPreset;
+  initialFormat?: ExportFormat;
   antiGapStroke: number;
   onClose: () => void;
 }
@@ -33,10 +34,11 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   overrides,
   baseName,
   initialPreset,
+  initialFormat = 'svg',
   antiGapStroke,
   onClose,
 }) => {
-  const [format, setFormat] = useState<ExportFormat>('svg');
+  const [format, setFormat] = useState<ExportFormat>(initialFormat);
   const [preset, setPreset] = useState<ExportPreset>(initialPreset);
   const [prettySvg, setPrettySvg] = useState(true);
   const [pngScale, setPngScale] = useState<number>(2);

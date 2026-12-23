@@ -1,16 +1,30 @@
 # VectorCraft
 
-Full-stack image-to-vector studio built with a **Python FastAPI** vectorization backend and a **React + TypeScript + Vite** interactive frontend.
+Full-stack image-to-vector studio, pre-processing toolkit, and programmatic SEO converter platform built with a **Python FastAPI** backend and **React + TypeScript + Vite** frontend.
 
 ## Architecture
 
-- **Backend (`backend/`)**: Python 3.12 + FastAPI + NumPy + SciPy + Pillow
-  - `POST /api/vectorize` — Perceptual redmean k-means++ quantization, edge-halo suppression, connected-component speckle cleanup, border flood-fill background detection, shared-boundary Vector Graph extraction, and Philip Schneider cubic Bezier curve fitting.
-  - `POST /api/retrace/{job_id}` — Sub-second re-tracing from cached quantized grids when adjusting corner sharpness, curve smoothing, path precision, palette overrides (recolor/hide/merge), or background removal.
-  - `POST /api/export/{job_id}/{format}` — Server-side generation of `svg`, AutoCAD R2000 `dxf`, native Vector `pdf` (1.4), and 2× supersampled clean `png`.
-  - `GET /api/health` — Engine status and cache count.
-  - `GET /api/docs` — Interactive OpenAPI / Swagger UI.
-- **Frontend (`src/`)**: React + TypeScript + Vanilla CSS with synchronized zoom/pan Split Compare, Wireframe Outlines + Anchor Nodes, live Palette Editor, and Multi-Format Export Modal.
+### Backend (`backend/` — Python 3.12 + FastAPI + NumPy + SciPy + Pillow)
+- **Core Vectorizer API**:
+  - `POST /api/vectorize` — Perceptual redmean k-means++ quantization, edge-halo suppression, speckle cleanup, border flood-fill background masking, shared-boundary Vector Graph extraction, and Philip Schneider cubic Bezier fitting.
+  - `POST /api/retrace/{job_id}` — Fast re-tracing from cached quantized grids on curve/corner/palette/BG edits.
+  - `POST /api/export/{job_id}/{format}` — Server-side `svg`, AutoCAD R2000 `dxf`, native Vector `pdf` (1.4), and 2× supersampled clean `png`.
+  - `GET /api/health` & `GET /api/docs` (Swagger UI).
+- **Phase 1 Pre-Processing & Utility API (`/api/tools/*`)**:
+  - `POST /api/tools/remove-background` — Outer flood-fill or global color-matched transparent PNG cutout with edge feathering.
+  - `POST /api/tools/upscale-denoise` — 2×/4× Lanczos upscaling with edge-aware JPEG artifact denoising and unsharp masking.
+  - `POST /api/tools/extract-palette` — Perceptual HEX/RGB/HSL palette extraction with CSS variables and downloadable SVG swatch strip.
+  - `POST /api/tools/optimize-svg` — Strips editor metadata, XML comments, empty groups, and excessive decimal precision.
+
+### Frontend (`src/` — React + TypeScript + React Router + Vanilla CSS)
+- **Core Studio (`/`)**: Synchronized zoom/pan Split Compare, Wireframe Outlines + Anchor Nodes, live Palette Editor, and Multi-Format Export Modal.
+- **Programmatic SEO Converter Routes**: `/png-to-svg`, `/jpg-to-svg`, `/webp-to-svg`, `/png-to-dxf`, `/cricut-svg`, `/laser-dxf`, `/logo-to-vector` — each with dynamic `<title>`, meta description, canonical URL, JSON-LD `SoftwareApplication` + `FAQPage` schema, pre-configured studio presets, and `public/sitemap.xml`.
+- **Phase 1 Utility Tools (`/tools`)**:
+  - `/tools/background-remover` (with **Send to Vectorizer** handoff)
+  - `/tools/upscaler` (with **Send to Vectorizer** handoff)
+  - `/tools/palette-extractor` (with **Vectorize with Palette** handoff)
+  - `/tools/svg-optimizer`
+  - `/tools/svg-to-png` (72–600 DPI + transparent/solid fill)
 
 ## Running Locally
 
@@ -28,10 +42,8 @@ uvicorn app.main:app --reload --port 8000
 npm install
 npm run dev
 ```
-The Vite dev server proxies `/api/*` requests directly to `http://127.0.0.1:8000`.
 
 ### 3. Run Backend Tests
 ```bash
-cd backend
-.venv/bin/pytest -v
+PYTHONPATH=backend backend/.venv/bin/pytest -v backend/tests/test_api.py
 ```
