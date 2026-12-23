@@ -1,12 +1,13 @@
 from __future__ import annotations
 
 import io
+import os
 
 import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
-from app import blog_store
+from app import blog_store, db
 from app.main import app
 
 
@@ -14,10 +15,24 @@ from app.main import app
 def isolated_blog_client(tmp_path, monkeypatch):
     data_dir = tmp_path / "blog_data"
     monkeypatch.setattr(blog_store, "DATA_DIR", data_dir)
-    monkeypatch.setattr(blog_store, "DB_PATH", data_dir / "blog.db")
     monkeypatch.setattr(blog_store, "UPLOADS_DIR", data_dir / "uploads")
     monkeypatch.setenv("ADMIN_PASSWORD", "test-secret-pass")
-    return TestClient(app)
+
+    test_pg_url = os.environ.get("TEST_DATABASE_URL")
+    if test_pg_url:
+        monkeypatch.setenv("DATABASE_URL", test_pg_url)
+    else:
+        monkeypatch.setenv("DATABASE_URL", f"sqlite:///{tmp_path / 'test_orm.db'}")
+
+    db.reset_engine()
+    blog_store.reset_init_cache()
+    if test_pg_url:
+        db.Base.metadata.drop_all(bind=db.get_engine())
+
+    yield TestClient(app)
+
+    db.reset_engine()
+    blog_store.reset_init_cache()
 
 
 def test_public_blog_seeds_and_lists(isolated_blog_client: TestClient) -> None:

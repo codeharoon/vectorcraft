@@ -1,22 +1,25 @@
 from __future__ import annotations
 
-import json
 import math
 import os
 import re
-import sqlite3
 import threading
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from sqlalchemy import Text, cast, desc, func, or_, select
+from sqlalchemy.exc import IntegrityError
+
+from app.db import Base, BlogPostModel, PageOverrideModel, get_engine, get_session
+
 DEFAULT_DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 DATA_DIR = Path(os.environ.get("BLOG_DATA_DIR", str(DEFAULT_DATA_DIR)))
-DB_PATH = Path(os.environ.get("BLOG_DB_PATH", str(DATA_DIR / "blog.db")))
 UPLOADS_DIR = DATA_DIR / "uploads"
 
-_DB_LOCK = threading.Lock()
+_INIT_LOCK = threading.Lock()
+_INITIALIZED_URLS: set[str] = set()
 
 
 def _utc_now() -> str:
@@ -185,110 +188,6 @@ Laser machines do three very different jobs depending on your source graphic:
 ]
 
 
-def _connect() -> sqlite3.Connection:
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
-    UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(str(DB_PATH), check_same_thread=False)
-    conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA journal_mode=WAL;")
-    return conn
-
-
-def init_blog_db() -> None:
-    with _DB_LOCK:
-        conn = _connect()
-        try:
-            conn.execute(
-                """
-                CREATE TABLE IF NOT EXISTS blog_posts (
-                    id TEXT PRIMARY KEY,
-                    slug TEXT UNIQUE NOT NULL,
-                    title TEXT NOT NULL,
-                    excerpt TEXT NOT NULL DEFAULT '',
-                    content TEXT NOT NULL DEFAULT '',
-                    cover_image TEXT NOT NULL DEFAULT '',
-                    category TEXT NOT NULL DEFAULT 'Guides',
-                    tags_json TEXT NOT NULL DEFAULT '[]',
-                    faqs_json TEXT NOT NULL DEFAULT '[]',
-                    author TEXT NOT NULL DEFAULT 'VectorCraft Team',
-                    status TEXT NOT NULL DEFAULT 'draft',
-                    seo_title TEXT NOT NULL DEFAULT '',
-                    seo_description TEXT NOT NULL DEFAULT '',
-                    reading_time_min INTEGER NOT NULL DEFAULT 1,
-                    created_at TEXT NOT NULL,
-                    updated_at TEXT NOT NULL,
-                    published_at TEXT
-                )
-                """
-            )
-            cols = {
-                r["name"]
-                for r in conn.execute("PRAGMA table_info(blog_posts)").fetchall()
-            }
-            if "faqs_json" not in cols:
-                conn.execute(
-                    "ALTER TABLE blog_posts ADD COLUMN faqs_json TEXT NOT NULL DEFAULT '[]'"
-                )
-
-            conn.execute(
-                """
-                CREATE TABLE IF NOT EXISTS page_overrides (
-                    page_key TEXT PRIMARY KEY,
-                    seo_title TEXT NOT NULL DEFAULT '',
-                    seo_description TEXT NOT NULL DEFAULT '',
-                    h1 TEXT NOT NULL DEFAULT '',
-                    subtitle TEXT NOT NULL DEFAULT '',
-                    faqs_json TEXT,
-                    updated_at TEXT NOT NULL
-                )
-                """
-            )
-            conn.execute(
-                "CREATE INDEX IF NOT EXISTS idx_blog_status_pub ON blog_posts(status, published_at DESC)"
-            )
-            conn.commit()
-
-            count = conn.execute("SELECT COUNT(*) FROM blog_posts").fetchone()[0]
-            if count == 0:
-                now = _utc_now()
-                for idx, post in enumerate(SEED_POSTS):
-                    post_id = uuid.uuid4().hex
-                    # Stagger timestamps slightly so newest-first order is deterministic
-                    pub_ts = f"2026-12-{20 - idx:02d}T10:00:00Z"
-                    conn.execute(
-                        """
-                        INSERT INTO blog_posts (
-                            id, slug, title, excerpt, content, cover_image,
-                            category, tags_json, faqs_json, author, status, seo_title,
-                            seo_description, reading_time_min, created_at,
-                            updated_at, published_at
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                        """,
-                        (
-                            post_id,
-                            post["slug"],
-                            post["title"],
-                            post["excerpt"],
-                            post["content"].strip(),
-                            post["cover_image"],
-                            post["category"],
-                            json.dumps(post["tags"]),
-                            json.dumps(post.get("faqs", [])),
-                            post["author"],
-                            post["status"],
-                            post["seo_title"],
-                            post["seo_description"],
-                            estimate_reading_time(post["content"]),
-                            pub_ts,
-                            now,
-                            pub_ts,
-                        ),
-                    )
-                conn.commit()
-        finally:
-            conn.close()
-
-
 def _normalize_faqs(raw: Any) -> List[Dict[str, str]]:
     if not isinstance(raw, list):
         return []
@@ -303,54 +202,87 @@ def _normalize_faqs(raw: Any) -> List[Dict[str, str]]:
     return cleaned
 
 
-def _row_to_dict(row: sqlite3.Row) -> Dict[str, Any]:
-    try:
-        tags = json.loads(row["tags_json"] or "[]")
-        if not isinstance(tags, list):
-            tags = []
-    except json.JSONDecodeError:
-        tags = []
-    try:
-        faqs = _normalize_faqs(json.loads(row["faqs_json"] or "[]"))
-    except (json.JSONDecodeError, KeyError, IndexError):
-        faqs = []
+def init_blog_db() -> None:
+    UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
+    engine = get_engine()
+    url_key = str(engine.url)
+
+    with _INIT_LOCK:
+        if url_key in _INITIALIZED_URLS:
+            return
+        Base.metadata.create_all(bind=engine)
+
+        with get_session() as session:
+            existing_count = session.scalar(select(func.count(BlogPostModel.id))) or 0
+            if existing_count == 0:
+                now = _utc_now()
+                for idx, post in enumerate(SEED_POSTS):
+                    pub_ts = f"2026-12-{20 - idx:02d}T10:00:00Z"
+                    record = BlogPostModel(
+                        id=uuid.uuid4().hex,
+                        slug=post["slug"],
+                        title=post["title"],
+                        excerpt=post["excerpt"],
+                        content=post["content"].strip(),
+                        cover_image=post["cover_image"],
+                        category=post["category"],
+                        tags=list(post["tags"]),
+                        faqs=_normalize_faqs(post.get("faqs", [])),
+                        author=post["author"],
+                        status=post["status"],
+                        seo_title=post["seo_title"],
+                        seo_description=post["seo_description"],
+                        reading_time_min=estimate_reading_time(post["content"]),
+                        created_at=pub_ts,
+                        updated_at=now,
+                        published_at=pub_ts,
+                    )
+                    session.add(record)
+                try:
+                    session.commit()
+                except IntegrityError:
+                    # Another Uvicorn worker seeded concurrently
+                    session.rollback()
+
+        _INITIALIZED_URLS.add(url_key)
+
+
+def reset_init_cache() -> None:
+    with _INIT_LOCK:
+        _INITIALIZED_URLS.clear()
+
+
+def _post_to_dict(row: BlogPostModel) -> Dict[str, Any]:
     return {
-        "id": row["id"],
-        "slug": row["slug"],
-        "title": row["title"],
-        "excerpt": row["excerpt"],
-        "content": row["content"],
-        "coverImage": row["cover_image"],
-        "category": row["category"],
-        "tags": [str(t) for t in tags],
-        "faqs": faqs,
-        "author": row["author"],
-        "status": row["status"],
-        "seoTitle": row["seo_title"],
-        "seoDescription": row["seo_description"],
-        "readingTimeMin": int(row["reading_time_min"] or 1),
-        "createdAt": row["created_at"],
-        "updatedAt": row["updated_at"],
-        "publishedAt": row["published_at"],
+        "id": row.id,
+        "slug": row.slug,
+        "title": row.title,
+        "excerpt": row.excerpt,
+        "content": row.content,
+        "coverImage": row.cover_image,
+        "category": row.category,
+        "tags": [str(t) for t in (row.tags or [])],
+        "faqs": _normalize_faqs(row.faqs or []),
+        "author": row.author,
+        "status": row.status,
+        "seoTitle": row.seo_title,
+        "seoDescription": row.seo_description,
+        "readingTimeMin": int(row.reading_time_min or 1),
+        "createdAt": row.created_at,
+        "updatedAt": row.updated_at,
+        "publishedAt": row.published_at,
     }
 
 
-def _ensure_unique_slug(conn: sqlite3.Connection, desired: str, exclude_id: Optional[str] = None) -> str:
+def _ensure_unique_slug(session: Any, desired: str, exclude_id: Optional[str] = None) -> str:
     base = slugify(desired)
     candidate = base
     suffix = 2
     while True:
+        stmt = select(BlogPostModel.id).where(BlogPostModel.slug == candidate)
         if exclude_id:
-            row = conn.execute(
-                "SELECT id FROM blog_posts WHERE slug = ? AND id != ?",
-                (candidate, exclude_id),
-            ).fetchone()
-        else:
-            row = conn.execute(
-                "SELECT id FROM blog_posts WHERE slug = ?",
-                (candidate,),
-            ).fetchone()
-        if not row:
+            stmt = stmt.where(BlogPostModel.id != exclude_id)
+        if session.scalar(stmt) is None:
             return candidate
         candidate = f"{base}-{suffix}"
         suffix += 1
@@ -363,67 +295,50 @@ def list_posts(
     query: Optional[str] = None,
 ) -> List[Dict[str, Any]]:
     init_blog_db()
-    with _DB_LOCK:
-        conn = _connect()
-        try:
-            clauses: List[str] = []
-            params: List[Any] = []
-            if published_only:
-                clauses.append("status = 'published'")
-            if category and category.lower() != "all":
-                clauses.append("LOWER(category) = LOWER(?)")
-                params.append(category.strip())
-            if query and query.strip():
-                like = f"%{query.strip().lower()}%"
-                clauses.append(
-                    "(LOWER(title) LIKE ? OR LOWER(excerpt) LIKE ? OR LOWER(content) LIKE ? OR LOWER(tags_json) LIKE ?)"
+    with get_session() as session:
+        stmt = select(BlogPostModel)
+        if published_only:
+            stmt = stmt.where(BlogPostModel.status == "published")
+        if category and category.lower() != "all":
+            stmt = stmt.where(func.lower(BlogPostModel.category) == category.strip().lower())
+        if query and query.strip():
+            like = f"%{query.strip().lower()}%"
+            stmt = stmt.where(
+                or_(
+                    func.lower(BlogPostModel.title).like(like),
+                    func.lower(BlogPostModel.excerpt).like(like),
+                    func.lower(BlogPostModel.content).like(like),
+                    func.lower(cast(BlogPostModel.tags, Text)).like(like),
                 )
-                params.extend([like, like, like, like])
-
-            where_sql = f"WHERE {' AND '.join(clauses)}" if clauses else ""
-            order_sql = (
-                "ORDER BY COALESCE(published_at, created_at) DESC, updated_at DESC"
-                if published_only
-                else "ORDER BY updated_at DESC, created_at DESC"
             )
-            rows = conn.execute(
-                f"SELECT * FROM blog_posts {where_sql} {order_sql}",
-                params,
-            ).fetchall()
-            return [_row_to_dict(r) for r in rows]
-        finally:
-            conn.close()
+
+        if published_only:
+            stmt = stmt.order_by(
+                desc(func.coalesce(BlogPostModel.published_at, BlogPostModel.created_at)),
+                desc(BlogPostModel.updated_at),
+            )
+        else:
+            stmt = stmt.order_by(desc(BlogPostModel.updated_at), desc(BlogPostModel.created_at))
+
+        rows = session.scalars(stmt).all()
+        return [_post_to_dict(r) for r in rows]
 
 
 def get_post_by_slug(slug: str, *, published_only: bool = True) -> Optional[Dict[str, Any]]:
     init_blog_db()
-    with _DB_LOCK:
-        conn = _connect()
-        try:
-            if published_only:
-                row = conn.execute(
-                    "SELECT * FROM blog_posts WHERE slug = ? AND status = 'published'",
-                    (slug,),
-                ).fetchone()
-            else:
-                row = conn.execute(
-                    "SELECT * FROM blog_posts WHERE slug = ?",
-                    (slug,),
-                ).fetchone()
-            return _row_to_dict(row) if row else None
-        finally:
-            conn.close()
+    with get_session() as session:
+        stmt = select(BlogPostModel).where(BlogPostModel.slug == slug)
+        if published_only:
+            stmt = stmt.where(BlogPostModel.status == "published")
+        row = session.scalar(stmt)
+        return _post_to_dict(row) if row else None
 
 
 def get_post_by_id(post_id: str) -> Optional[Dict[str, Any]]:
     init_blog_db()
-    with _DB_LOCK:
-        conn = _connect()
-        try:
-            row = conn.execute("SELECT * FROM blog_posts WHERE id = ?", (post_id,)).fetchone()
-            return _row_to_dict(row) if row else None
-        finally:
-            conn.close()
+    with get_session() as session:
+        row = session.get(BlogPostModel, post_id)
+        return _post_to_dict(row) if row else None
 
 
 def create_post(payload: Dict[str, Any]) -> Dict[str, Any]:
@@ -443,240 +358,158 @@ def create_post(payload: Dict[str, Any]) -> Dict[str, Any]:
     tags = [str(t).strip() for t in (payload.get("tags") or []) if str(t).strip()]
     faqs = _normalize_faqs(payload.get("faqs"))
 
-    with _DB_LOCK:
-        conn = _connect()
-        try:
-            unique_slug = _ensure_unique_slug(conn, payload.get("slug") or title)
-            conn.execute(
-                """
-                INSERT INTO blog_posts (
-                    id, slug, title, excerpt, content, cover_image,
-                    category, tags_json, faqs_json, author, status, seo_title,
-                    seo_description, reading_time_min, created_at,
-                    updated_at, published_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """,
-                (
-                    post_id,
-                    unique_slug,
-                    title,
-                    excerpt,
-                    content,
-                    (payload.get("coverImage") or "").strip(),
-                    (payload.get("category") or "Guides").strip() or "Guides",
-                    json.dumps(tags),
-                    json.dumps(faqs),
-                    (payload.get("author") or "VectorCraft Editorial").strip() or "VectorCraft Editorial",
-                    status,
-                    (payload.get("seoTitle") or "").strip(),
-                    (payload.get("seoDescription") or "").strip(),
-                    estimate_reading_time(content),
-                    now,
-                    now,
-                    published_at,
-                ),
-            )
-            conn.commit()
-            row = conn.execute("SELECT * FROM blog_posts WHERE id = ?", (post_id,)).fetchone()
-            return _row_to_dict(row)
-        finally:
-            conn.close()
+    with get_session() as session:
+        unique_slug = _ensure_unique_slug(session, payload.get("slug") or title)
+        record = BlogPostModel(
+            id=post_id,
+            slug=unique_slug,
+            title=title,
+            excerpt=excerpt,
+            content=content,
+            cover_image=(payload.get("coverImage") or "").strip(),
+            category=(payload.get("category") or "Guides").strip() or "Guides",
+            tags=tags,
+            faqs=faqs,
+            author=(payload.get("author") or "VectorCraft Editorial").strip()
+            or "VectorCraft Editorial",
+            status=status,
+            seo_title=(payload.get("seoTitle") or "").strip(),
+            seo_description=(payload.get("seoDescription") or "").strip(),
+            reading_time_min=estimate_reading_time(content),
+            created_at=now,
+            updated_at=now,
+            published_at=published_at,
+        )
+        session.add(record)
+        session.commit()
+        session.refresh(record)
+        return _post_to_dict(record)
 
 
 def update_post(post_id: str, payload: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     init_blog_db()
     now = _utc_now()
-    with _DB_LOCK:
-        conn = _connect()
-        try:
-            existing = conn.execute("SELECT * FROM blog_posts WHERE id = ?", (post_id,)).fetchone()
-            if not existing:
-                return None
+    with get_session() as session:
+        record = session.get(BlogPostModel, post_id)
+        if not record:
+            return None
 
-            title = (payload.get("title") if payload.get("title") is not None else existing["title"]).strip()
-            desired_slug = (payload.get("slug") if payload.get("slug") is not None else existing["slug"]).strip()
-            unique_slug = _ensure_unique_slug(conn, desired_slug or title, exclude_id=post_id)
-
-            content = (
-                payload.get("content") if payload.get("content") is not None else existing["content"]
-            ).strip()
-            excerpt = (
-                payload.get("excerpt") if payload.get("excerpt") is not None else existing["excerpt"]
-            ).strip()
-            cover_image = (
-                payload.get("coverImage") if payload.get("coverImage") is not None else existing["cover_image"]
-            ).strip()
-            category = (
-                payload.get("category") if payload.get("category") is not None else existing["category"]
-            ).strip() or "Guides"
-            author = (
-                payload.get("author") if payload.get("author") is not None else existing["author"]
-            ).strip() or "VectorCraft Editorial"
-            seo_title = (
-                payload.get("seoTitle") if payload.get("seoTitle") is not None else existing["seo_title"]
-            ).strip()
-            seo_description = (
-                payload.get("seoDescription")
-                if payload.get("seoDescription") is not None
-                else existing["seo_description"]
-            ).strip()
-
-            if payload.get("tags") is not None:
-                tags_json = json.dumps([str(t).strip() for t in payload["tags"] if str(t).strip()])
-            else:
-                tags_json = existing["tags_json"]
-
-            if payload.get("faqs") is not None:
-                faqs_json = json.dumps(_normalize_faqs(payload["faqs"]))
-            else:
-                faqs_json = existing["faqs_json"]
-
-            status = existing["status"]
-            if payload.get("status") in ("draft", "published"):
-                status = payload["status"]
-
-            published_at = existing["published_at"]
-            if status == "published" and not published_at:
-                published_at = now
-
-            conn.execute(
-                """
-                UPDATE blog_posts
-                SET slug = ?, title = ?, excerpt = ?, content = ?, cover_image = ?,
-                    category = ?, tags_json = ?, faqs_json = ?, author = ?, status = ?,
-                    seo_title = ?, seo_description = ?, reading_time_min = ?,
-                    updated_at = ?, published_at = ?
-                WHERE id = ?
-                """,
-                (
-                    unique_slug,
-                    title,
-                    excerpt,
-                    content,
-                    cover_image,
-                    category,
-                    tags_json,
-                    faqs_json,
-                    author,
-                    status,
-                    seo_title,
-                    seo_description,
-                    estimate_reading_time(content),
-                    now,
-                    published_at,
-                    post_id,
-                ),
+        if payload.get("title") is not None:
+            record.title = payload["title"].strip()
+        if payload.get("slug") is not None:
+            record.slug = _ensure_unique_slug(
+                session, payload["slug"].strip() or record.title, exclude_id=post_id
             )
-            conn.commit()
-            row = conn.execute("SELECT * FROM blog_posts WHERE id = ?", (post_id,)).fetchone()
-            return _row_to_dict(row)
-        finally:
-            conn.close()
+        if payload.get("content") is not None:
+            record.content = payload["content"].strip()
+            record.reading_time_min = estimate_reading_time(record.content)
+        if payload.get("excerpt") is not None:
+            record.excerpt = payload["excerpt"].strip()
+        if payload.get("coverImage") is not None:
+            record.cover_image = payload["coverImage"].strip()
+        if payload.get("category") is not None:
+            record.category = payload["category"].strip() or "Guides"
+        if payload.get("author") is not None:
+            record.author = payload["author"].strip() or "VectorCraft Editorial"
+        if payload.get("seoTitle") is not None:
+            record.seo_title = payload["seoTitle"].strip()
+        if payload.get("seoDescription") is not None:
+            record.seo_description = payload["seoDescription"].strip()
+        if payload.get("tags") is not None:
+            record.tags = [str(t).strip() for t in payload["tags"] if str(t).strip()]
+        if payload.get("faqs") is not None:
+            record.faqs = _normalize_faqs(payload["faqs"])
+        if payload.get("status") in ("draft", "published"):
+            record.status = payload["status"]
+            if record.status == "published" and not record.published_at:
+                record.published_at = now
+
+        record.updated_at = now
+        session.commit()
+        session.refresh(record)
+        return _post_to_dict(record)
 
 
 def delete_post(post_id: str) -> bool:
     init_blog_db()
-    with _DB_LOCK:
-        conn = _connect()
-        try:
-            cur = conn.execute("DELETE FROM blog_posts WHERE id = ?", (post_id,))
-            conn.commit()
-            return cur.rowcount > 0
-        finally:
-            conn.close()
+    with get_session() as session:
+        record = session.get(BlogPostModel, post_id)
+        if not record:
+            return False
+        session.delete(record)
+        session.commit()
+        return True
 
 
 # -------------------- Page SEO & FAQ Overrides --------------------
 
 
-def _page_row_to_dict(row: sqlite3.Row) -> Dict[str, Any]:
-    faqs: Optional[List[Dict[str, str]]] = None
-    if row["faqs_json"] is not None:
-        try:
-            faqs = _normalize_faqs(json.loads(row["faqs_json"]))
-        except json.JSONDecodeError:
-            faqs = []
+def _page_to_dict(row: PageOverrideModel) -> Dict[str, Any]:
     return {
-        "pageKey": row["page_key"],
-        "seoTitle": row["seo_title"],
-        "seoDescription": row["seo_description"],
-        "h1": row["h1"],
-        "subtitle": row["subtitle"],
-        "faqs": faqs,
-        "updatedAt": row["updated_at"],
+        "pageKey": row.page_key,
+        "seoTitle": row.seo_title,
+        "seoDescription": row.seo_description,
+        "h1": row.h1,
+        "subtitle": row.subtitle,
+        "faqs": _normalize_faqs(row.faqs) if row.faqs is not None else None,
+        "updatedAt": row.updated_at,
     }
 
 
 def list_page_overrides() -> Dict[str, Dict[str, Any]]:
     init_blog_db()
-    with _DB_LOCK:
-        conn = _connect()
-        try:
-            rows = conn.execute("SELECT * FROM page_overrides ORDER BY page_key ASC").fetchall()
-            return {row["page_key"]: _page_row_to_dict(row) for row in rows}
-        finally:
-            conn.close()
+    with get_session() as session:
+        rows = session.scalars(
+            select(PageOverrideModel).order_by(PageOverrideModel.page_key.asc())
+        ).all()
+        return {row.page_key: _page_to_dict(row) for row in rows}
 
 
 def get_page_override(page_key: str) -> Optional[Dict[str, Any]]:
     init_blog_db()
-    with _DB_LOCK:
-        conn = _connect()
-        try:
-            row = conn.execute(
-                "SELECT * FROM page_overrides WHERE page_key = ?",
-                (page_key,),
-            ).fetchone()
-            return _page_row_to_dict(row) if row else None
-        finally:
-            conn.close()
+    with get_session() as session:
+        row = session.get(PageOverrideModel, page_key)
+        return _page_to_dict(row) if row else None
 
 
 def upsert_page_override(page_key: str, payload: Dict[str, Any]) -> Dict[str, Any]:
     init_blog_db()
     now = _utc_now()
-    seo_title = (payload.get("seoTitle") or "").strip()
-    seo_description = (payload.get("seoDescription") or "").strip()
-    h1 = (payload.get("h1") or "").strip()
-    subtitle = (payload.get("subtitle") or "").strip()
     faqs_raw = payload.get("faqs")
-    faqs_json = json.dumps(_normalize_faqs(faqs_raw)) if faqs_raw is not None else None
+    faqs_val = _normalize_faqs(faqs_raw) if faqs_raw is not None else None
 
-    with _DB_LOCK:
-        conn = _connect()
-        try:
-            conn.execute(
-                """
-                INSERT INTO page_overrides (
-                    page_key, seo_title, seo_description, h1, subtitle, faqs_json, updated_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?)
-                ON CONFLICT(page_key) DO UPDATE SET
-                    seo_title = excluded.seo_title,
-                    seo_description = excluded.seo_description,
-                    h1 = excluded.h1,
-                    subtitle = excluded.subtitle,
-                    faqs_json = excluded.faqs_json,
-                    updated_at = excluded.updated_at
-                """,
-                (page_key, seo_title, seo_description, h1, subtitle, faqs_json, now),
+    with get_session() as session:
+        record = session.get(PageOverrideModel, page_key)
+        if record is None:
+            record = PageOverrideModel(
+                page_key=page_key,
+                seo_title=(payload.get("seoTitle") or "").strip(),
+                seo_description=(payload.get("seoDescription") or "").strip(),
+                h1=(payload.get("h1") or "").strip(),
+                subtitle=(payload.get("subtitle") or "").strip(),
+                faqs=faqs_val,
+                updated_at=now,
             )
-            conn.commit()
-            row = conn.execute(
-                "SELECT * FROM page_overrides WHERE page_key = ?",
-                (page_key,),
-            ).fetchone()
-            return _page_row_to_dict(row)
-        finally:
-            conn.close()
+            session.add(record)
+        else:
+            record.seo_title = (payload.get("seoTitle") or "").strip()
+            record.seo_description = (payload.get("seoDescription") or "").strip()
+            record.h1 = (payload.get("h1") or "").strip()
+            record.subtitle = (payload.get("subtitle") or "").strip()
+            record.faqs = faqs_val
+            record.updated_at = now
+
+        session.commit()
+        session.refresh(record)
+        return _page_to_dict(record)
 
 
 def delete_page_override(page_key: str) -> bool:
     init_blog_db()
-    with _DB_LOCK:
-        conn = _connect()
-        try:
-            cur = conn.execute("DELETE FROM page_overrides WHERE page_key = ?", (page_key,))
-            conn.commit()
-            return cur.rowcount > 0
-        finally:
-            conn.close()
+    with get_session() as session:
+        record = session.get(PageOverrideModel, page_key)
+        if not record:
+            return False
+        session.delete(record)
+        session.commit()
+        return True
