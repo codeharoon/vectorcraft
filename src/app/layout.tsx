@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Instrument_Sans, JetBrains_Mono } from 'next/font/google';
+import { SiteFooter } from '@/components/SiteFooter';
 import { SiteNav } from '@/components/SiteNav';
 import { TransferProvider } from '@/context/TransferContext';
 import { SITE_URL } from '@/lib/seo';
@@ -47,7 +48,8 @@ export default function RootLayout({
         <TransferProvider>
           <div className="app-frame">
             <SiteNav />
-            {children}
+            <div className="app-content">{children}</div>
+            <SiteFooter />
           </div>
         </TransferProvider>
       </body>
