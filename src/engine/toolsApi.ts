@@ -284,3 +284,33 @@ export async function apiDownloadFaviconIco(
   if (!res.ok) throw new Error(await parseError(res));
   return await res.blob();
 }
+
+export interface BatchVectorizeResult {
+  blob: Blob;
+  succeeded: number;
+  failed: number;
+}
+
+export async function apiBatchVectorize(
+  files: Array<{ blob: Blob; name: string }>,
+  outputFormat: 'svg' | 'dxf' | 'pdf' | 'eps',
+  options: Record<string, unknown>
+): Promise<BatchVectorizeResult> {
+  const form = new FormData();
+  for (const item of files) {
+    form.append('files', item.blob, item.name);
+  }
+  form.append('output_format', outputFormat);
+  form.append('options_json', JSON.stringify(options));
+
+  const res = await fetch(`${API_BASE}/tools/batch-vectorize`, {
+    method: 'POST',
+    body: form,
+  });
+  if (!res.ok) throw new Error(await parseError(res));
+
+  const blob = await res.blob();
+  const succeeded = Number(res.headers.get('X-Batch-Succeeded') || files.length);
+  const failed = Number(res.headers.get('X-Batch-Failed') || 0);
+  return { blob, succeeded, failed };
+}

@@ -568,6 +568,206 @@ export const CONVERTER_SEO_ROUTES: ConverterSeoRoute[] = [
     ],
     relatedSlugs: ['jpg-to-svg', 'logo-to-vector', 'png-to-dxf', 'png-to-svg'],
   },
+  {
+    slug: 'png-to-eps',
+    path: '/png-to-eps',
+    shortTitle: 'PNG to EPS',
+    inputLabel: 'PNG',
+    outputLabel: 'EPS',
+    category: 'format',
+    titleTag: 'Free PNG to EPS Converter — Transparent Logo to PostScript Vector | VectorCraft',
+    metaDescription:
+      'Convert transparent PNG logos and illustrations into true Encapsulated PostScript (EPSF-3.0) vector files for Illustrator, screen printing, and sign shops.',
+    h1: 'PNG to EPS Converter',
+    subtitle:
+      'Convert transparent PNG artwork into clean, print-ready Encapsulated PostScript (EPSF-3.0) vector paths—100% free with zero watermarks.',
+    defaultDemoId: 'wolf',
+    defaultExportFormat: 'eps',
+    presetOptions: {
+      autoColors: true,
+      speckleFilter: 6,
+      cornerSharpness: 70,
+      smoothing: 48,
+      pathPrecision: 74,
+      preset: 'standard',
+    },
+    highlights: [
+      {
+        title: 'Transparent PNG Background Kept Clean',
+        body: 'Reads full 32-bit RGBA transparency so print shops never get a solid white box around your logo.',
+      },
+      {
+        title: 'True EPSF-3.0 Cubic Beziers',
+        body: 'Writes native PostScript curves and even-odd fills compatible with Adobe Illustrator and CorelDRAW.',
+      },
+      {
+        title: 'Brand Color Recoloring Built In',
+        body: 'Edit any extracted swatch in the Palette tab before downloading your final .EPS master file.',
+      },
+    ],
+    workflowSteps: [
+      { step: '01', title: 'Drop your PNG', detail: 'Upload or paste any transparent or flat-color PNG graphic.' },
+      { step: '02', title: 'Inspect curves & corners', detail: 'Use Split Compare and Outlines + Nodes to verify precision.' },
+      { step: '03', title: 'Download .EPS', detail: 'Click EPS in the toolbar or Export modal for instant PostScript output.' },
+    ],
+    faqs: [
+      {
+        q: 'Does PNG to EPS keep transparent backgrounds?',
+        a: 'Yes. Transparent pixels are omitted from the PostScript paths so your logo floats cleanly on any print substrate.',
+      },
+    ],
+    relatedSlugs: ['jpg-to-eps', 'png-to-svg', 'png-to-pdf', 'logo-to-vector'],
+  },
+  {
+    slug: 'png-to-pdf',
+    path: '/png-to-pdf',
+    shortTitle: 'PNG to Vector PDF',
+    inputLabel: 'PNG',
+    outputLabel: 'Vector PDF',
+    category: 'format',
+    titleTag: 'Free PNG to Vector PDF Converter — Resolution-Independent Print PDF | VectorCraft',
+    metaDescription:
+      'Convert PNG logos and graphics into true resolution-independent Vector PDF 1.4 files using native PDF cubic Bezier path operators (never raster-embedded).',
+    h1: 'PNG to Vector PDF Converter',
+    subtitle:
+      'Turn raster PNGs into true infinite-zoom Vector PDF 1.4 documents built from native PDF path operators—ready for commercial printers and brochures.',
+    defaultDemoId: 'badge',
+    defaultExportFormat: 'pdf',
+    presetOptions: {
+      autoColors: true,
+      speckleFilter: 8,
+      cornerSharpness: 66,
+      smoothing: 48,
+      pathPrecision: 74,
+      preset: 'standard',
+    },
+    highlights: [
+      {
+        title: 'Genuine Vector PDF 1.4 (Zero Bitmap Embedding)',
+        body: 'Unlike ordinary converters that wrap a PNG inside a PDF, VectorCraft emits native PDF line and Bezier path commands.',
+      },
+      {
+        title: 'Infinite Print Scaling',
+        body: 'Zoom to 1600% in Acrobat or send to billboard printers with razor-sharp edges at any physical size.',
+      },
+      {
+        title: 'Choose Fill or Cutting Strokes',
+        body: 'Export Standard Fill, Exact Cutout, or thin Cutting Strokes PDF straight from the Export dialog.',
+      },
+    ],
+    workflowSteps: [
+      { step: '01', title: 'Upload PNG artwork', detail: 'Drop any logo, badge, or diagram onto the inspection stage.' },
+      { step: '02', title: 'Refine geometry & palette', detail: 'Tune corners, smoothing, or remove the outer background.' },
+      { step: '03', title: 'Download Vector .PDF', detail: 'Click PDF in the toolbar to download your native vector PDF.' },
+    ],
+    faqs: [
+      {
+        q: 'Can I edit the exported PDF in Adobe Illustrator?',
+        a: 'Yes! Because VectorCraft writes native PDF vector paths, opening the PDF in Illustrator, Affinity, or Inkscape gives you fully editable vector shapes.',
+      },
+    ],
+    relatedSlugs: ['png-to-svg', 'png-to-eps', 'logo-to-vector', 'jpg-to-svg'],
+  },
+  {
+    slug: 'gif-to-svg',
+    path: '/gif-to-svg',
+    shortTitle: 'GIF to SVG',
+    inputLabel: 'GIF',
+    outputLabel: 'SVG',
+    category: 'format',
+    titleTag: 'Free GIF to SVG Converter — Vectorize Flat Graphics & Logos | VectorCraft',
+    metaDescription:
+      'Convert flat-color GIF icons, retro logos, and graphics into clean scalable SVG vector files with crisp corners and exact palette matching.',
+    h1: 'GIF to SVG Converter',
+    subtitle:
+      'Convert palette-based GIF logos and web icons into crisp, scalable SVG paths with automatic color matching and transparency preservation.',
+    defaultDemoId: 'rocket',
+    defaultExportFormat: 'svg',
+    presetOptions: {
+      autoColors: true,
+      speckleFilter: 6,
+      cornerSharpness: 68,
+      smoothing: 44,
+      pathPrecision: 74,
+      preset: 'standard',
+    },
+    highlights: [
+      {
+        title: 'Ideal for Flat Palette GIFs',
+        body: 'GIF images use indexed color palettes that map cleanly to VectorCraft auto-color quantization.',
+      },
+      {
+        title: 'Crisp Corners & Smooth Arcs',
+        body: 'Eliminates blocky pixel edges while keeping intentional sharp corners intact.',
+      },
+      {
+        title: 'Tiny Web-Ready SVGs',
+        body: 'Replace outdated raster GIFs with lightweight, retina-sharp SVG markup.',
+      },
+    ],
+    workflowSteps: [
+      { step: '01', title: 'Drop your GIF file', detail: 'Upload any static GIF logo or graphic (first frame traced).' },
+      { step: '02', title: 'Inspect & simplify colors', detail: 'Merge dithering colors inside the Palette tab if needed.' },
+      { step: '03', title: 'Export crisp SVG', detail: 'Download or copy clean SVG code for your site or design tool.' },
+    ],
+    faqs: [
+      {
+        q: 'How does VectorCraft handle GIF transparency?',
+        a: 'Transparent GIF index pixels are preserved as transparent areas in the output SVG.',
+      },
+    ],
+    relatedSlugs: ['png-to-svg', 'bmp-to-svg', 'webp-to-svg', 'logo-to-vector'],
+  },
+  {
+    slug: 'bmp-to-svg',
+    path: '/bmp-to-svg',
+    shortTitle: 'BMP to SVG',
+    inputLabel: 'BMP',
+    outputLabel: 'SVG',
+    category: 'format',
+    titleTag: 'Free BMP to SVG Converter — Bitmap to Clean Vector Paths | VectorCraft',
+    metaDescription:
+      'Convert uncompressed BMP bitmap scans, CAD diagrams, and logos into lightweight, editable SVG and DXF vector files online for free.',
+    h1: 'BMP to SVG Converter',
+    subtitle:
+      'Turn heavy uncompressed BMP bitmaps and legacy scans into compact, infinitely scalable SVG and DXF vectors.',
+    defaultDemoId: 'badge',
+    defaultExportFormat: 'svg',
+    presetOptions: {
+      autoColors: true,
+      speckleFilter: 8,
+      cornerSharpness: 65,
+      smoothing: 48,
+      pathPrecision: 72,
+      preset: 'standard',
+    },
+    highlights: [
+      {
+        title: 'Massive File-Size Reduction',
+        body: 'Shrink multi-megabyte uncompressed BMP bitmaps into crisp 15–30 KB vector SVG files.',
+      },
+      {
+        title: 'Zero Compression Artifacts',
+        body: 'Uncompressed BMP edges trace with sub-pixel smoothness and clean shared boundaries.',
+      },
+      {
+        title: 'Multi-Format Export Included',
+        body: 'Export SVG, AutoCAD DXF, Vector PDF, or PostScript EPS from the same BMP upload.',
+      },
+    ],
+    workflowSteps: [
+      { step: '01', title: 'Upload your BMP', detail: 'Drag and drop any Windows BMP image directly onto the stage.' },
+      { step: '02', title: 'Adjust precision & corners', detail: 'Fine-tune curves and remove outer background if needed.' },
+      { step: '03', title: 'Download SVG or DXF', detail: 'Export clean vectors ready for web, print, or CAD.' },
+    ],
+    faqs: [
+      {
+        q: 'Is there a file size limit for BMP uploads?',
+        a: 'VectorCraft supports uploads up to 30 MB per file—plenty for large uncompressed BMP bitmaps.',
+      },
+    ],
+    relatedSlugs: ['png-to-svg', 'gif-to-svg', 'png-to-dxf', 'logo-to-vector'],
+  },
 ];
 
 export function getConverterRoute(slug: string): ConverterSeoRoute | undefined {
@@ -663,5 +863,21 @@ export const UTILITY_TOOLS: UtilityToolMeta[] = [
     tagline: 'Preview any vectorized logo on a crewneck t-shirt, ceramic coffee mug, or letterpress business card and export PNG.',
     badge: 'Maker & Print',
     keywords: 'logo mockup generator, t-shirt mockup, mug logo preview',
+  },
+  {
+    id: 'svg-editor',
+    path: '/tools/svg-editor',
+    title: 'SVG Editor & Color Swapper',
+    tagline: 'Upload or paste any SVG to recolor shapes live, flip, rotate, adjust canvas padding, and export SVG or PNG.',
+    badge: 'Vector Editor',
+    keywords: 'change svg color online, free svg editor, svg recolor tool',
+  },
+  {
+    id: 'batch-vectorizer',
+    path: '/tools/batch-vectorizer',
+    title: 'Batch Image Vectorizer (.ZIP)',
+    tagline: 'Convert up to 20 PNG, JPG, WebP, GIF, or BMP images at once into SVG, DXF, PDF, or EPS in a single ZIP archive.',
+    badge: 'Bulk Tool',
+    keywords: 'batch image to svg, bulk png to svg converter, bulk vectorizer',
   },
 ];

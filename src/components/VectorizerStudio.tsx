@@ -334,7 +334,9 @@ export const VectorizerStudio: React.FC<VectorizerStudioProps> = ({
         ? 'dxf'
         : defaultExportFormat === 'eps'
           ? 'eps'
-          : 'svg';
+          : defaultExportFormat === 'pdf'
+            ? 'pdf'
+            : 'svg';
 
     if (jobId && engineMode === 'fastapi') {
       try {
@@ -476,7 +478,9 @@ export const VectorizerStudio: React.FC<VectorizerStudioProps> = ({
               ? 'DXF'
               : defaultExportFormat === 'eps'
                 ? 'EPS'
-                : 'SVG'}
+                : defaultExportFormat === 'pdf'
+                  ? 'PDF'
+                  : 'SVG'}
           </button>
           <button
             type="button"

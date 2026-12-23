@@ -288,3 +288,33 @@ def test_phase2_favicon_pack_preview_zip_and_ico() -> None:
     assert len(ires.content) > 100
 
 
+def test_phase3_batch_vectorize() -> None:
+    import zipfile
+
+    wolf = (DEMOS_DIR / "wolf-mascot.jpg").read_bytes()
+    badge = (DEMOS_DIR / "botanical-badge.jpg").read_bytes()
+
+    res = client.post(
+        "/api/tools/batch-vectorize",
+        files=[
+            ("files", ("wolf-mascot.jpg", wolf, "image/jpeg")),
+            ("files", ("botanical-badge.jpg", badge, "image/jpeg")),
+        ],
+        data={
+            "output_format": "svg",
+            "options_json": json.dumps({"autoColors": True, "maxDimension": 360}),
+        },
+    )
+    assert res.status_code == 200, res.text
+    assert res.headers.get("x-batch-succeeded") == "2"
+    with zipfile.ZipFile(BytesIO(res.content), "r") as zf:
+        names = set(zf.namelist())
+        assert "wolf-mascot.svg" in names
+        assert "botanical-badge.svg" in names
+        assert "summary.json" in names
+        manifest = json.loads(zf.read("summary.json").decode("utf-8"))
+        assert manifest["succeeded"] == 2
+        assert manifest["failed"] == 0
+
+
+

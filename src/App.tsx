@@ -15,6 +15,8 @@ import { LineArtPage } from './pages/tools/LineArtPage';
 import { HalftonePage } from './pages/tools/HalftonePage';
 import { FaviconGeneratorPage } from './pages/tools/FaviconGeneratorPage';
 import { MockupGeneratorPage } from './pages/tools/MockupGeneratorPage';
+import { SvgEditorPage } from './pages/tools/SvgEditorPage';
+import { BatchVectorizerPage } from './pages/tools/BatchVectorizerPage';
 
 export default function App() {
   return (
@@ -35,6 +37,8 @@ export default function App() {
             <Route path="/tools/halftone-generator" element={<HalftonePage />} />
             <Route path="/tools/favicon-generator" element={<FaviconGeneratorPage />} />
             <Route path="/tools/mockup-generator" element={<MockupGeneratorPage />} />
+            <Route path="/tools/svg-editor" element={<SvgEditorPage />} />
+            <Route path="/tools/batch-vectorizer" element={<BatchVectorizerPage />} />
             {CONVERTER_SEO_ROUTES.map((route) => (
               <Route
                 key={route.slug}
