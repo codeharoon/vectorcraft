@@ -17,7 +17,7 @@ export interface ConverterSeoRoute {
   h1: string;
   subtitle: string;
   defaultDemoId: 'wolf' | 'badge' | 'rocket';
-  defaultExportFormat: 'svg' | 'dxf' | 'pdf' | 'png';
+  defaultExportFormat: 'svg' | 'dxf' | 'pdf' | 'eps' | 'png';
   presetOptions: Partial<VectorizeOptions>;
   highlights: Array<{ title: string; body: string }>;
   workflowSteps: Array<{ step: string; title: string; detail: string }>;
@@ -502,6 +502,72 @@ export const CONVERTER_SEO_ROUTES: ConverterSeoRoute[] = [
     ],
     relatedSlugs: ['png-to-svg', 'jpg-to-svg', 'cricut-svg', 'png-to-dxf'],
   },
+  {
+    slug: 'jpg-to-eps',
+    path: '/jpg-to-eps',
+    shortTitle: 'JPG to EPS',
+    inputLabel: 'JPG',
+    outputLabel: 'EPS',
+    category: 'format',
+    titleTag: 'JPG to EPS Converter — Print-Ready PostScript Vectors | VectorCraft',
+    metaDescription:
+      'Convert JPG logos and artwork into true Encapsulated PostScript (EPSF-3.0) vector master files with native cubic Beziers for Illustrator, CorelDRAW, and commercial printing.',
+    h1: 'JPG to EPS Converter',
+    subtitle:
+      'Convert raster JPEGs into standards-compliant Encapsulated PostScript (EPSF-3.0) vector files ready for commercial print shops, screen printers, and Adobe Illustrator.',
+    defaultDemoId: 'wolf',
+    defaultExportFormat: 'eps',
+    presetOptions: {
+      autoColors: true,
+      speckleFilter: 12,
+      cornerSharpness: 72,
+      smoothing: 48,
+      pathPrecision: 74,
+      preset: 'standard',
+    },
+    highlights: [
+      {
+        title: 'True PostScript EPSF-3.0 Paths',
+        body: 'Writes native moveto, lineto, and curveto PostScript instructions rather than wrapping a bitmap inside an EPS shell.',
+      },
+      {
+        title: 'Commercial Print & Sign Shop Ready',
+        body: 'Opens cleanly in Adobe Illustrator, CorelDRAW, Affinity Designer, and legacy RIP print workflows.',
+      },
+      {
+        title: 'JPEG Artifact Cleanup Included',
+        body: 'Pre-tuned speckle cleanup and edge-halo suppression remove compression noise before tracing.',
+      },
+    ],
+    workflowSteps: [
+      {
+        step: '01',
+        title: 'Upload your JPG artwork',
+        detail: 'Drop or paste any JPEG logo, emblem, or scan directly onto the live stage.',
+      },
+      {
+        step: '02',
+        title: 'Refine colors & corners',
+        detail: 'Recolor brand swatches in the Palette tab or strip the background with Outer Mask.',
+      },
+      {
+        step: '03',
+        title: 'Export .EPS master file',
+        detail: 'Click EPS in the toolbar or open Export to download Standard, Exact Cutout, or Cutting Strokes EPS.',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Is the exported EPS file truly scalable vector artwork?',
+        a: 'Yes. VectorCraft outputs genuine PostScript Level 2 / EPSF-3.0 cubic Bezier paths with exact BoundingBox coordinates.',
+      },
+      {
+        q: 'Should I choose EPS or SVG for commercial print shops?',
+        a: 'Many legacy screen-print, embroidery, and signage vendors still request EPS or Vector PDF. VectorCraft lets you export EPS, PDF, and SVG from the exact same trace.',
+      },
+    ],
+    relatedSlugs: ['jpg-to-svg', 'logo-to-vector', 'png-to-dxf', 'png-to-svg'],
+  },
 ];
 
 export function getConverterRoute(slug: string): ConverterSeoRoute | undefined {
@@ -557,5 +623,45 @@ export const UTILITY_TOOLS: UtilityToolMeta[] = [
     tagline: 'Render any SVG into ultra-crisp PNG at custom scale or print DPI (72–600 DPI) with transparent or solid fill.',
     badge: 'Format Utility',
     keywords: 'svg to png, custom dpi png converter',
+  },
+  {
+    id: 'signature-to-vector',
+    path: '/tools/signature-to-vector',
+    title: 'Signature to Vector',
+    tagline: 'Draw or upload a photo of a handwritten signature to strip paper shadows and export transparent PNG or SVG.',
+    badge: 'Niche Converter',
+    keywords: 'signature to png, transparent signature maker, signature to svg',
+  },
+  {
+    id: 'photo-to-line-art',
+    path: '/tools/photo-to-line-art',
+    title: 'Photo to Line Art & Stencil',
+    tagline: 'Turn images into clean vector sketch outlines or bold Cricut/laser stencils for coloring books, tattoos, and engraving.',
+    badge: 'Niche Converter',
+    keywords: 'photo to line art, image to stencil, photo to sketch svg',
+  },
+  {
+    id: 'halftone-generator',
+    path: '/tools/halftone-generator',
+    title: 'Halftone Dot Generator',
+    tagline: 'Convert artwork into vector SVG halftone dots, diamonds, or engraving lines for screen printing, DTF, and lasers.',
+    badge: 'Maker & Print',
+    keywords: 'halftone image generator, halftone svg, dtf screen printing',
+  },
+  {
+    id: 'favicon-generator',
+    path: '/tools/favicon-generator',
+    title: 'Favicon & App Icon Pack',
+    tagline: 'Generate multi-size favicon.ico, Apple Touch 180px, Android 512px, site.webmanifest, and HTML snippet in one ZIP.',
+    badge: 'Developer Tool',
+    keywords: 'favicon generator from png, svg to ico, app icon generator',
+  },
+  {
+    id: 'mockup-generator',
+    path: '/tools/mockup-generator',
+    title: 'Logo Merch Mockup Studio',
+    tagline: 'Preview any vectorized logo on a crewneck t-shirt, ceramic coffee mug, or letterpress business card and export PNG.',
+    badge: 'Maker & Print',
+    keywords: 'logo mockup generator, t-shirt mockup, mug logo preview',
   },
 ];

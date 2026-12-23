@@ -272,6 +272,55 @@ export function exportVectorPdf(
   return new Blob([pdf], { type: 'application/pdf' });
 }
 
+export function exportVectorEps(
+  result: VectorResult,
+  preset: ExportPreset
+): Blob {
+  const w = Math.round(result.width);
+  const h = Math.round(result.height);
+  const pnum = (n: number) => (Math.round(n * 1000) / 1000).toString();
+  const lines: string[] = [
+    '%!PS-Adobe-3.0 EPSF-3.0',
+    `%%BoundingBox: 0 0 ${w} ${h}`,
+    `%%HiResBoundingBox: 0.0 0.0 ${pnum(result.width)} ${pnum(result.height)}`,
+    '%%Creator: VectorCraft Studio',
+    '%%LanguageLevel: 2',
+    '%%EndComments',
+    'gsave',
+    '1 setlinecap',
+    '1 setlinejoin',
+  ];
+
+  for (const layer of result.layers) {
+    if (layer.contours.length === 0) continue;
+    const [r, g, b] = hexToRgb(layer.hex);
+    lines.push(`${(r / 255).toFixed(4)} ${(g / 255).toFixed(4)} ${(b / 255).toFixed(4)} setrgbcolor`);
+    lines.push('newpath');
+    for (const c of layer.contours) {
+      if (c.segments.length === 0) continue;
+      lines.push(`${pnum(c.start.x)} ${pnum(result.height - c.start.y)} moveto`);
+      for (const seg of c.segments) {
+        if (seg.type === 'L') {
+          lines.push(`${pnum(seg.to.x)} ${pnum(result.height - seg.to.y)} lineto`);
+        } else {
+          lines.push(
+            `${pnum(seg.cp1.x)} ${pnum(result.height - seg.cp1.y)} ${pnum(seg.cp2.x)} ${pnum(
+              result.height - seg.cp2.y
+            )} ${pnum(seg.to.x)} ${pnum(result.height - seg.to.y)} curveto`
+          );
+        }
+      }
+      if (c.closed) lines.push('closepath');
+    }
+    if (preset === 'cutting') lines.push('0.6 setlinewidth stroke');
+    else if (preset === 'standard') lines.push('gsave eofill grestore 0.25 setlinewidth stroke');
+    else lines.push('eofill');
+  }
+
+  lines.push('grestore', 'showpage', '%%EOF', '');
+  return new Blob([lines.join('\n')], { type: 'application/postscript' });
+}
+
 /**
  * Renders the vector artwork to a crisp upscaled PNG (1x, 2x, 4x)
  * with optional transparent or custom solid background.

@@ -15,11 +15,13 @@ from app.engine.exporters import (
     build_svg_string,
     export_clean_png_bytes,
     export_dxf_bytes,
+    export_eps_bytes,
     export_vector_pdf_bytes,
 )
 from app.engine.quantize import quantize_image_bytes
 from app.engine.store import JobStore
 from app.engine.tracer import trace_quantized_grid
+from app.routes_phase2 import router as phase2_router
 from app.routes_tools import router as tools_router
 from app.schemas import (
     ExportFormat,
@@ -35,8 +37,8 @@ MAX_UPLOAD_BYTES = 30 * 1024 * 1024  # 30 MB
 
 app = FastAPI(
     title="VectorCraft API",
-    description="Python FastAPI image-to-vector engine & pre-processing studio with shared-boundary Vector Graph tracing and SVG/DXF/PDF/PNG export.",
-    version="1.1.0",
+    description="Python FastAPI image-to-vector engine & pre-processing studio with shared-boundary Vector Graph tracing and SVG/DXF/PDF/EPS/PNG export.",
+    version="1.2.0",
     docs_url="/api/docs",
     openapi_url="/api/openapi.json",
 )
@@ -50,6 +52,7 @@ app.add_middleware(
 )
 
 app.include_router(tools_router)
+app.include_router(phase2_router)
 
 job_store = JobStore(max_items=32)
 
@@ -171,6 +174,14 @@ def export_job(job_id: str, fmt: ExportFormat, req: ExportRequest) -> Response:
             content=pdf_bytes,
             media_type="application/pdf",
             headers={"Content-Disposition": f'attachment; filename="{stem}.pdf"'},
+        )
+
+    if fmt == "eps":
+        eps_bytes = export_eps_bytes(traced, active_preset)
+        return Response(
+            content=eps_bytes,
+            media_type="application/postscript",
+            headers={"Content-Disposition": f'attachment; filename="{stem}.eps"'},
         )
 
     png_bytes = export_clean_png_bytes(

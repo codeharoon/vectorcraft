@@ -209,6 +209,61 @@ def export_vector_pdf_bytes(result: VectorizeResponse, preset: ExportPreset) -> 
     return bytes(buf)
 
 
+def export_eps_bytes(result: VectorizeResponse, preset: ExportPreset) -> bytes:
+    """Generates a standards-compliant Encapsulated PostScript (EPSF-3.0) vector file
+    using native PostScript path operators (moveto, lineto, curveto, eofill, stroke)."""
+    w = int(round(result.width))
+    h = int(round(result.height))
+    hf = float(result.height)
+
+    def pnum(v: float) -> str:
+        return f"{round(v, 3):.3f}".rstrip("0").rstrip(".") or "0"
+
+    lines: List[str] = [
+        "%!PS-Adobe-3.0 EPSF-3.0",
+        f"%%BoundingBox: 0 0 {w} {h}",
+        f"%%HiResBoundingBox: 0.0 0.0 {pnum(float(result.width))} {pnum(hf)}",
+        "%%Creator: VectorCraft FastAPI Engine",
+        "%%LanguageLevel: 2",
+        "%%EndComments",
+        "gsave",
+        "1 setlinecap",
+        "1 setlinejoin",
+    ]
+
+    for layer in result.layers:
+        if not layer.contours:
+            continue
+        r, g, b = hex_to_rgb(layer.hex)
+        lines.append(f"{r / 255.0:.4f} {g / 255.0:.4f} {b / 255.0:.4f} setrgbcolor")
+        lines.append("newpath")
+        for contour in layer.contours:
+            if not contour.segments:
+                continue
+            lines.append(f"{pnum(contour.start.x)} {pnum(hf - contour.start.y)} moveto")
+            for seg in contour.segments:
+                if seg.type == "L":
+                    lines.append(f"{pnum(seg.to.x)} {pnum(hf - seg.to.y)} lineto")
+                else:
+                    lines.append(
+                        f"{pnum(seg.cp1.x)} {pnum(hf - seg.cp1.y)} "
+                        f"{pnum(seg.cp2.x)} {pnum(hf - seg.cp2.y)} "
+                        f"{pnum(seg.to.x)} {pnum(hf - seg.to.y)} curveto"
+                    )
+            if contour.closed:
+                lines.append("closepath")
+
+        if preset == "cutting":
+            lines.append("0.6 setlinewidth stroke")
+        elif preset == "standard":
+            lines.append("gsave eofill grestore 0.25 setlinewidth stroke")
+        else:
+            lines.append("eofill")
+
+    lines.extend(["grestore", "showpage", "%%EOF", ""])
+    return "\n".join(lines).encode("ascii")
+
+
 def export_clean_png_bytes(
     result: VectorizeResponse,
     scale_factor: int = 2,

@@ -132,3 +132,155 @@ export async function dataUrlToBlob(dataUrl: string): Promise<Blob> {
   const res = await fetch(dataUrl);
   return await res.blob();
 }
+
+export interface BinaryTraceResult {
+  width: number;
+  height: number;
+  shapes: number;
+  anchors: number;
+  svgString: string;
+  pngDataUrl: string;
+  durationMs: number;
+}
+
+export interface HalftoneResult {
+  width: number;
+  height: number;
+  dotCount: number;
+  svgBytes: number;
+  svgString: string;
+  durationMs: number;
+}
+
+export interface FaviconPreviewResult {
+  previews: Record<string, string>;
+  htmlSnippet: string;
+  includedFiles: string[];
+}
+
+export async function apiSignatureToVector(
+  blob: Blob,
+  filename: string,
+  params: { thresholdOffset: number; inkHex: string; smoothness: number; cropTight: boolean }
+): Promise<BinaryTraceResult> {
+  const form = new FormData();
+  form.append('file', blob, filename);
+  form.append('threshold_offset', String(params.thresholdOffset));
+  form.append('ink_hex', params.inkHex);
+  form.append('smoothness', String(params.smoothness));
+  form.append('crop_tight', String(params.cropTight));
+
+  const res = await fetch(`${API_BASE}/tools/signature-vectorize`, { method: 'POST', body: form });
+  if (!res.ok) throw new Error(await parseError(res));
+  return (await res.json()) as BinaryTraceResult;
+}
+
+export async function apiPhotoToLineArt(
+  blob: Blob,
+  filename: string,
+  params: { mode: 'sketch' | 'stencil'; detail: number; lineWeight: number; invert: boolean; inkHex: string }
+): Promise<BinaryTraceResult> {
+  const form = new FormData();
+  form.append('file', blob, filename);
+  form.append('mode', params.mode);
+  form.append('detail', String(params.detail));
+  form.append('line_weight', String(params.lineWeight));
+  form.append('invert', String(params.invert));
+  form.append('ink_hex', params.inkHex);
+
+  const res = await fetch(`${API_BASE}/tools/line-art`, { method: 'POST', body: form });
+  if (!res.ok) throw new Error(await parseError(res));
+  return (await res.json()) as BinaryTraceResult;
+}
+
+export async function apiGenerateHalftone(
+  blob: Blob,
+  filename: string,
+  params: {
+    shape: 'circle' | 'diamond' | 'line';
+    spacing: number;
+    angle: number;
+    contrast: number;
+    inkHex: string;
+    bgHex?: string | null;
+    invert: boolean;
+  }
+): Promise<HalftoneResult> {
+  const form = new FormData();
+  form.append('file', blob, filename);
+  form.append('shape', params.shape);
+  form.append('spacing', String(params.spacing));
+  form.append('angle', String(params.angle));
+  form.append('contrast', String(params.contrast));
+  form.append('ink_hex', params.inkHex);
+  if (params.bgHex) form.append('bg_hex', params.bgHex);
+  form.append('invert', String(params.invert));
+
+  const res = await fetch(`${API_BASE}/tools/halftone`, { method: 'POST', body: form });
+  if (!res.ok) throw new Error(await parseError(res));
+  return (await res.json()) as HalftoneResult;
+}
+
+export async function apiFaviconPreview(
+  blob: Blob,
+  filename: string,
+  params: {
+    paddingPct: number;
+    radiusPct: number;
+    bgHex?: string | null;
+    appName: string;
+    themeColor: string;
+  }
+): Promise<FaviconPreviewResult> {
+  const form = new FormData();
+  form.append('file', blob, filename);
+  form.append('padding_pct', String(params.paddingPct));
+  form.append('radius_pct', String(params.radiusPct));
+  if (params.bgHex) form.append('bg_hex', params.bgHex);
+  form.append('app_name', params.appName);
+  form.append('theme_color', params.themeColor);
+
+  const res = await fetch(`${API_BASE}/tools/favicon-preview`, { method: 'POST', body: form });
+  if (!res.ok) throw new Error(await parseError(res));
+  return (await res.json()) as FaviconPreviewResult;
+}
+
+export async function apiDownloadFaviconZip(
+  blob: Blob,
+  filename: string,
+  params: {
+    paddingPct: number;
+    radiusPct: number;
+    bgHex?: string | null;
+    appName: string;
+    themeColor: string;
+  }
+): Promise<Blob> {
+  const form = new FormData();
+  form.append('file', blob, filename);
+  form.append('padding_pct', String(params.paddingPct));
+  form.append('radius_pct', String(params.radiusPct));
+  if (params.bgHex) form.append('bg_hex', params.bgHex);
+  form.append('app_name', params.appName);
+  form.append('theme_color', params.themeColor);
+
+  const res = await fetch(`${API_BASE}/tools/favicon-zip`, { method: 'POST', body: form });
+  if (!res.ok) throw new Error(await parseError(res));
+  return await res.blob();
+}
+
+export async function apiDownloadFaviconIco(
+  blob: Blob,
+  filename: string,
+  params: { paddingPct: number; radiusPct: number; bgHex?: string | null }
+): Promise<Blob> {
+  const form = new FormData();
+  form.append('file', blob, filename);
+  form.append('padding_pct', String(params.paddingPct));
+  form.append('radius_pct', String(params.radiusPct));
+  if (params.bgHex) form.append('bg_hex', params.bgHex);
+
+  const res = await fetch(`${API_BASE}/tools/favicon-ico`, { method: 'POST', body: form });
+  if (!res.ok) throw new Error(await parseError(res));
+  return await res.blob();
+}

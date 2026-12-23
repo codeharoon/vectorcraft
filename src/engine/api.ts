@@ -92,7 +92,7 @@ export async function retraceViaApi(
 
 export async function exportViaApi(
   jobId: string,
-  format: 'svg' | 'dxf' | 'pdf' | 'png',
+  format: 'svg' | 'dxf' | 'pdf' | 'eps' | 'png',
   params: {
     options: VectorizeOptions;
     overrides: Record<number, PaletteOverride>;

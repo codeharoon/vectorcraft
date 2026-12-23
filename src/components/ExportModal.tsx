@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
-import { Check, Copy, Download, X } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Check, Copy, Download, Shirt, X } from 'lucide-react';
 import {
   buildSvgString,
   exportCleanPng,
   exportDxf,
+  exportVectorEps,
   exportVectorPdf,
   exportViaApi,
   triggerDownload,
@@ -12,8 +14,9 @@ import {
   type VectorizeOptions,
   type VectorResult,
 } from '../engine';
+import { useTransfer } from '../context/TransferContext';
 
-type ExportFormat = 'svg' | 'dxf' | 'pdf' | 'png';
+export type ExportFormat = 'svg' | 'dxf' | 'pdf' | 'eps' | 'png';
 
 interface ExportModalProps {
   result: VectorResult;
@@ -38,6 +41,9 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   antiGapStroke,
   onClose,
 }) => {
+  const navigate = useNavigate();
+  const { setMockupLogo } = useTransfer();
+
   const [format, setFormat] = useState<ExportFormat>(initialFormat);
   const [preset, setPreset] = useState<ExportPreset>(initialPreset);
   const [prettySvg, setPrettySvg] = useState(true);
@@ -60,6 +66,21 @@ export const ExportModal: React.FC<ExportModalProps> = ({
     await navigator.clipboard.writeText(svg);
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
+  };
+
+  const handlePreviewOnMerch = () => {
+    const svg = buildSvgString(
+      result.width,
+      result.height,
+      result.layers,
+      preset,
+      antiGapStroke,
+      false
+    );
+    const dataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    setMockupLogo({ srcUrl: dataUrl, filename: `${cleanStem}.svg` });
+    onClose();
+    navigate('/tools/mockup-generator');
   };
 
   const handleDownload = async () => {
@@ -94,11 +115,11 @@ export const ExportModal: React.FC<ExportModalProps> = ({
           `${cleanStem}.svg`
         );
       } else if (format === 'dxf') {
-        const blob = exportDxf(result);
-        triggerDownload(blob, `${cleanStem}.dxf`);
+        triggerDownload(exportDxf(result), `${cleanStem}.dxf`);
       } else if (format === 'pdf') {
-        const blob = exportVectorPdf(result, preset);
-        triggerDownload(blob, `${cleanStem}.pdf`);
+        triggerDownload(exportVectorPdf(result, preset), `${cleanStem}.pdf`);
+      } else if (format === 'eps') {
+        triggerDownload(exportVectorEps(result, preset), `${cleanStem}.eps`);
       } else if (format === 'png') {
         const blob = await exportCleanPng(
           result,
@@ -129,13 +150,14 @@ export const ExportModal: React.FC<ExportModalProps> = ({
         </div>
 
         <div className="modal-body">
-          <div className="format-grid">
+          <div className="format-grid format-grid-5">
             {(
               [
-                { id: 'svg', ext: 'SVG', sub: 'Web & Design' },
+                { id: 'svg', ext: 'SVG', sub: 'Web & UI' },
                 { id: 'pdf', ext: 'PDF', sub: 'Vector Print' },
+                { id: 'eps', ext: 'EPS', sub: 'PostScript' },
                 { id: 'dxf', ext: 'DXF', sub: 'CAD / Laser' },
-                { id: 'png', ext: 'PNG', sub: 'Clean Upscale' },
+                { id: 'png', ext: 'PNG', sub: 'Clean Raster' },
               ] as Array<{ id: ExportFormat; ext: string; sub: string }>
             ).map((f) => (
               <button
@@ -151,7 +173,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
             ))}
           </div>
 
-          {(format === 'svg' || format === 'pdf') && (
+          {(format === 'svg' || format === 'pdf' || format === 'eps') && (
             <div className="control-section" style={{ paddingBottom: 0, borderBottom: 'none' }}>
               <span className="section-title">Drawing Mode</span>
               <div className="preset-grid">
@@ -172,6 +194,11 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                   </button>
                 ))}
               </div>
+              {format === 'eps' && (
+                <p className="slider-hint" style={{ marginTop: 4 }}>
+                  Exports standards-compliant Encapsulated PostScript (EPSF-3.0) with native cubic Bezier operators for Adobe Illustrator, CorelDRAW, and print shops.
+                </p>
+              )}
               {format === 'svg' && (
                 <div className="toggle-row" style={{ marginTop: 6 }}>
                   <div className="toggle-text">
@@ -244,15 +271,26 @@ export const ExportModal: React.FC<ExportModalProps> = ({
         </div>
 
         <div className="modal-footer">
-          <button
-            type="button"
-            id="copy-svg-btn"
-            className="btn btn-secondary"
-            onClick={handleCopySvg}
-          >
-            {copied ? <Check size={15} /> : <Copy size={15} />}
-            {copied ? 'Copied SVG' : 'Copy SVG Code'}
-          </button>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button
+              type="button"
+              id="copy-svg-btn"
+              className="btn btn-secondary btn-sm"
+              onClick={handleCopySvg}
+            >
+              {copied ? <Check size={14} /> : <Copy size={14} />}
+              {copied ? 'Copied' : 'Copy SVG'}
+            </button>
+            <button
+              type="button"
+              id="preview-merch-btn"
+              className="btn btn-secondary btn-sm"
+              onClick={handlePreviewOnMerch}
+            >
+              <Shirt size={14} />
+              Preview on Merch
+            </button>
+          </div>
 
           <button
             type="button"

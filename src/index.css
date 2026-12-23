@@ -1240,6 +1240,8 @@ input[type='range'].studio-range::-webkit-slider-thumb:hover {
   top: calc(100% + 6px);
   left: 0;
   min-width: 245px;
+  max-height: 72vh;
+  overflow-y: auto;
   background: var(--bg-surface);
   border: 1px solid var(--border-strong);
   border-radius: 11px;
@@ -1921,6 +1923,169 @@ input[type='range'].studio-range::-webkit-slider-thumb:hover {
   .seo-grid-3,
   .hub-grid,
   .seo-internal-links {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ============================================================================
+   Phase 2: EPS 5-Format Grid, Signature Pad, Favicon Preview & Merch Mockups
+   ============================================================================ */
+
+.format-grid-5 {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.signature-pad-canvas {
+  width: 100%;
+  height: 220px;
+  border-radius: 8px;
+  border: 1px dashed var(--border-strong);
+  background: #ffffff;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.ink-swatch-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ink-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid rgba(23, 22, 20, 0.16);
+  padding: 0;
+  transition: transform 0.12s ease;
+}
+
+.ink-dot:hover {
+  transform: scale(1.08);
+}
+
+.ink-dot.active {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.ink-color-input {
+  width: 32px;
+  height: 28px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 2px;
+  background: var(--bg-surface);
+  cursor: pointer;
+}
+
+.studio-text-input {
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-app);
+  font-size: 13px;
+  color: var(--ink-primary);
+}
+
+.studio-text-input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  background: var(--bg-surface);
+}
+
+/* Favicon Showcase */
+.favicon-showcase {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.browser-tab-mock {
+  background: #dedad0;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px 10px 0 0;
+  padding: 8px 12px 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.browser-dots {
+  display: flex;
+  gap: 5px;
+  padding-bottom: 8px;
+}
+
+.browser-dots span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(23, 22, 20, 0.2);
+}
+
+.browser-active-tab {
+  background: var(--bg-surface);
+  border-radius: 8px 8px 0 0;
+  padding: 7px 16px 8px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-primary);
+  box-shadow: 0 -1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.favicon-sizes-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.favicon-tile {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-app);
+}
+
+.favicon-tile-stage {
+  width: 112px;
+  height: 112px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  display: grid;
+  place-items: center;
+}
+
+/* Merch Mockup Canvas */
+.mockup-canvas-wrap {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #e5e1d7;
+}
+
+.mockup-canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+@media (max-width: 680px) {
+  .format-grid-5 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .favicon-sizes-row {
     grid-template-columns: 1fr;
   }
 }

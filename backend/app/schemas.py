@@ -5,7 +5,7 @@ from pydantic import BaseModel, Field
 
 BgRemovalMode = Literal["flood", "color"]
 ExportPreset = Literal["standard", "exact", "cutting"]
-ExportFormat = Literal["svg", "dxf", "pdf", "png"]
+ExportFormat = Literal["svg", "dxf", "pdf", "eps", "png"]
 
 
 class PointModel(BaseModel):

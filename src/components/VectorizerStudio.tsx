@@ -62,7 +62,7 @@ interface VectorizerStudioProps {
   routeKey?: string;
   initialDemoId?: 'wolf' | 'badge' | 'rocket';
   presetOptions?: Partial<VectorizeOptions>;
-  defaultExportFormat?: 'svg' | 'dxf' | 'pdf' | 'png';
+  defaultExportFormat?: 'svg' | 'dxf' | 'pdf' | 'eps' | 'png';
   embedded?: boolean;
 }
 
@@ -329,7 +329,12 @@ export const VectorizerStudio: React.FC<VectorizerStudioProps> = ({
   const handleQuickDownload = async () => {
     if (!result || !loadedImage) return;
     const stem = loadedImage.name.replace(/\.[^.]+$/, '') || 'vectorcraft';
-    const fmt = defaultExportFormat === 'dxf' ? 'dxf' : 'svg';
+    const fmt =
+      defaultExportFormat === 'dxf'
+        ? 'dxf'
+        : defaultExportFormat === 'eps'
+          ? 'eps'
+          : 'svg';
 
     if (jobId && engineMode === 'fastapi') {
       try {
@@ -467,7 +472,11 @@ export const VectorizerStudio: React.FC<VectorizerStudioProps> = ({
             onClick={handleQuickDownload}
           >
             <Download size={14} />
-            {defaultExportFormat === 'dxf' ? 'DXF' : 'SVG'}
+            {defaultExportFormat === 'dxf'
+              ? 'DXF'
+              : defaultExportFormat === 'eps'
+                ? 'EPS'
+                : 'SVG'}
           </button>
           <button
             type="button"

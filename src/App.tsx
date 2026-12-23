@@ -10,6 +10,11 @@ import { UpscalerPage } from './pages/tools/UpscalerPage';
 import { PaletteExtractorPage } from './pages/tools/PaletteExtractorPage';
 import { SvgOptimizerPage } from './pages/tools/SvgOptimizerPage';
 import { SvgToPngPage } from './pages/tools/SvgToPngPage';
+import { SignatureToVectorPage } from './pages/tools/SignatureToVectorPage';
+import { LineArtPage } from './pages/tools/LineArtPage';
+import { HalftonePage } from './pages/tools/HalftonePage';
+import { FaviconGeneratorPage } from './pages/tools/FaviconGeneratorPage';
+import { MockupGeneratorPage } from './pages/tools/MockupGeneratorPage';
 
 export default function App() {
   return (
@@ -25,6 +30,11 @@ export default function App() {
             <Route path="/tools/palette-extractor" element={<PaletteExtractorPage />} />
             <Route path="/tools/svg-optimizer" element={<SvgOptimizerPage />} />
             <Route path="/tools/svg-to-png" element={<SvgToPngPage />} />
+            <Route path="/tools/signature-to-vector" element={<SignatureToVectorPage />} />
+            <Route path="/tools/photo-to-line-art" element={<LineArtPage />} />
+            <Route path="/tools/halftone-generator" element={<HalftonePage />} />
+            <Route path="/tools/favicon-generator" element={<FaviconGeneratorPage />} />
+            <Route path="/tools/mockup-generator" element={<MockupGeneratorPage />} />
             {CONVERTER_SEO_ROUTES.map((route) => (
               <Route
                 key={route.slug}

@@ -176,3 +176,115 @@ def test_tool_optimize_svg() -> None:
     assert "Editor junk" not in body["optimizedSvg"]
     assert body["elementCount"] == 1
 
+
+def test_export_eps() -> None:
+    wolf_path = DEMOS_DIR / "wolf-mascot.jpg"
+    with wolf_path.open("rb") as f:
+        vec = client.post(
+            "/api/vectorize",
+            files={"file": ("wolf-mascot.jpg", f, "image/jpeg")},
+        )
+    assert vec.status_code == 200
+    job_id = vec.json()["jobId"]
+
+    eps_res = client.post(
+        f"/api/export/{job_id}/eps",
+        json={"preset": "standard", "filename": "wolf-mascot.jpg"},
+    )
+    assert eps_res.status_code == 200
+    assert eps_res.text.startswith("%!PS-Adobe-3.0 EPSF-3.0")
+    assert "eofill" in eps_res.text
+    assert "%%EOF" in eps_res.text
+
+
+def test_phase2_signature_to_vector() -> None:
+    from PIL import ImageDraw
+
+    # Draw a synthetic cursive ink stroke on slightly off-white shadowed paper
+    img = Image.new("RGB", (320, 140), (242, 239, 232))
+    draw = ImageDraw.Draw(img)
+    draw.line([(40, 95), (90, 40), (140, 100), (210, 45), (275, 85)], fill=(20, 28, 45), width=6)
+    buf = BytesIO()
+    img.save(buf, format="PNG")
+    buf.seek(0)
+
+    res = client.post(
+        "/api/tools/signature-vectorize",
+        files={"file": ("sig.png", buf, "image/png")},
+        data={"ink_hex": "#1b3b7a", "crop_tight": "true"},
+    )
+    assert res.status_code == 200, res.text
+    body = res.json()
+    assert body["shapes"] >= 1
+    assert body["anchors"] >= 4
+    assert "#1b3b7a" in body["svgString"]
+    assert body["pngDataUrl"].startswith("data:image/png;base64,")
+
+
+def test_phase2_line_art_sketch_and_stencil() -> None:
+    badge_path = DEMOS_DIR / "botanical-badge.jpg"
+    for mode in ("sketch", "stencil"):
+        with badge_path.open("rb") as f:
+            res = client.post(
+                "/api/tools/line-art",
+                files={"file": ("botanical-badge.jpg", f, "image/jpeg")},
+                data={"mode": mode, "detail": "55", "line_weight": "2"},
+            )
+        assert res.status_code == 200, res.text
+        body = res.json()
+        assert body["shapes"] >= 1
+        assert "<svg" in body["svgString"]
+
+
+def test_phase2_halftone_svg() -> None:
+    rocket_path = DEMOS_DIR / "retro-rocket.jpg"
+    with rocket_path.open("rb") as f:
+        res = client.post(
+            "/api/tools/halftone",
+            files={"file": ("retro-rocket.jpg", f, "image/jpeg")},
+            data={"shape": "circle", "spacing": "12", "angle": "45"},
+        )
+    assert res.status_code == 200, res.text
+    body = res.json()
+    assert body["dotCount"] > 50
+    assert "<circle" in body["svgString"]
+
+
+def test_phase2_favicon_pack_preview_zip_and_ico() -> None:
+    import zipfile
+
+    wolf_path = DEMOS_DIR / "wolf-mascot.jpg"
+    with wolf_path.open("rb") as f:
+        prev = client.post(
+            "/api/tools/favicon-preview",
+            files={"file": ("wolf-mascot.jpg", f, "image/jpeg")},
+            data={"padding_pct": "10", "radius_pct": "20", "app_name": "VectorCraft"},
+        )
+    assert prev.status_code == 200, prev.text
+    pbody = prev.json()
+    assert "32" in pbody["previews"]
+    assert "apple-touch-icon.png" in pbody["htmlSnippet"]
+
+    with wolf_path.open("rb") as f:
+        zres = client.post(
+            "/api/tools/favicon-zip",
+            files={"file": ("wolf-mascot.jpg", f, "image/jpeg")},
+            data={"padding_pct": "10", "radius_pct": "20"},
+        )
+    assert zres.status_code == 200
+    with zipfile.ZipFile(BytesIO(zres.content), "r") as zf:
+        names = set(zf.namelist())
+        assert "favicon.ico" in names
+        assert "apple-touch-icon.png" in names
+        assert "android-chrome-512x512.png" in names
+        assert "site.webmanifest" in names
+
+    with wolf_path.open("rb") as f:
+        ires = client.post(
+            "/api/tools/favicon-ico",
+            files={"file": ("wolf-mascot.jpg", f, "image/jpeg")},
+        )
+    assert ires.status_code == 200
+    assert len(ires.content) > 100
+
+

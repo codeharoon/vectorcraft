@@ -8,10 +8,18 @@ export interface PendingTransfer {
   presetOptions?: Partial<VectorizeOptions>;
 }
 
+export interface PendingMockup {
+  srcUrl: string;
+  filename: string;
+}
+
 interface TransferContextValue {
   pending: PendingTransfer | null;
   setTransfer: (item: PendingTransfer) => void;
   consumeTransfer: () => PendingTransfer | null;
+  pendingMockup: PendingMockup | null;
+  setMockupLogo: (item: PendingMockup) => void;
+  consumeMockupLogo: () => PendingMockup | null;
 }
 
 const TransferContext = createContext<TransferContextValue | null>(null);
@@ -20,6 +28,7 @@ export const TransferProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const [pending, setPending] = useState<PendingTransfer | null>(null);
+  const [pendingMockup, setPendingMockup] = useState<PendingMockup | null>(null);
 
   const setTransfer = useCallback((item: PendingTransfer) => {
     setPending(item);
@@ -31,8 +40,27 @@ export const TransferProvider: React.FC<{ children: React.ReactNode }> = ({
     return current;
   }, [pending]);
 
+  const setMockupLogo = useCallback((item: PendingMockup) => {
+    setPendingMockup(item);
+  }, []);
+
+  const consumeMockupLogo = useCallback(() => {
+    const current = pendingMockup;
+    setPendingMockup(null);
+    return current;
+  }, [pendingMockup]);
+
   return (
-    <TransferContext.Provider value={{ pending, setTransfer, consumeTransfer }}>
+    <TransferContext.Provider
+      value={{
+        pending,
+        setTransfer,
+        consumeTransfer,
+        pendingMockup,
+        setMockupLogo,
+        consumeMockupLogo,
+      }}
+    >
       {children}
     </TransferContext.Provider>
   );
