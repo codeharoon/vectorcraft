@@ -53,10 +53,16 @@ export const CanvasStage: React.FC<CanvasStageProps> = ({
 
   const clampZoom = (z: number) => Math.max(0.4, Math.min(12, z));
 
-  const handleWheel = useCallback((e: React.WheelEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    const factor = e.deltaY < 0 ? 1.16 : 1 / 1.16;
-    setZoom((prev) => clampZoom(prev * factor));
+  useEffect(() => {
+    const el = viewportRef.current;
+    if (!el) return;
+    const onWheelNative = (e: WheelEvent) => {
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.16 : 1 / 1.16;
+      setZoom((prev) => clampZoom(prev * factor));
+    };
+    el.addEventListener('wheel', onWheelNative, { passive: false });
+    return () => el.removeEventListener('wheel', onWheelNative);
   }, []);
 
   const handlePointerDownStage = useCallback(
@@ -154,7 +160,6 @@ export const CanvasStage: React.FC<CanvasStageProps> = ({
         ref={viewportRef}
         id="stage-viewport"
         className={`stage-viewport backdrop-${backdrop} ${isPanning ? 'panning' : ''}`}
-        onWheel={handleWheel}
         onPointerDown={handlePointerDownStage}
         onPointerMove={handlePointerMoveStage}
         onPointerUp={handlePointerUpStage}
@@ -307,8 +312,19 @@ export const CanvasStage: React.FC<CanvasStageProps> = ({
       <footer className="stage-footer">
         <div className="telemetry-group">
           {loadedImage && (
-            <span className="stat-item">
-              <strong className="stat-val">{loadedImage.name}</strong>
+            <span className="stat-item" title={loadedImage.name}>
+              <strong
+                className="stat-val"
+                style={{
+                  maxWidth: 165,
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                  display: 'inline-block',
+                }}
+              >
+                {loadedImage.name}
+              </strong>
               <span>
                 {loadedImage.naturalWidth} × {loadedImage.naturalHeight}
               </span>
@@ -338,6 +354,7 @@ export const CanvasStage: React.FC<CanvasStageProps> = ({
                   color: engineMode === 'fastapi' ? '#1f7a4d' : 'var(--ink-secondary)',
                   fontWeight: 600,
                   fontSize: 11,
+                  flexShrink: 0,
                 }}
               >
                 {engineMode === 'fastapi' ? 'Python FastAPI' : 'Browser Engine'}

@@ -24,7 +24,7 @@ export const SiteNav: React.FC = () => {
 
   const isHome = location.pathname === '/';
   const isConverter = CONVERTER_SEO_ROUTES.some((r) => r.path === location.pathname);
-  const isTool = location.pathname.startsWith('/tools');
+  const isTool = location.pathname.startsWith('/tools/');
 
   return (
     <nav ref={navRef} className="site-nav" aria-label="Primary navigation">
