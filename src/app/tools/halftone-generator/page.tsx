@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
+import { FaqSection } from '@/components/FaqSection';
 import { ToolsDirectoryGrid } from '@/components/ToolsDirectoryGrid';
+import { TOOL_FAQS } from '@/data/toolFaqs';
 import { HalftonePage } from '@/components/tools/HalftonePage';
 import { buildPageMetadata, buildSoftwareJsonLd } from '@/lib/seo';
 
@@ -12,11 +14,13 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default function Page() {
+  const faqs = TOOL_FAQS['halftone-generator'] ?? [];
   const jsonLd = buildSoftwareJsonLd({
     name: 'VectorCraft Halftone Dot SVG Generator',
     description:
       'Free geometric SVG halftone dot, diamond, and engraving-line generator for DTF, screen printing, and lasers.',
     path: '/tools/halftone-generator',
+    faqs,
   });
   return (
     <>
@@ -24,6 +28,7 @@ export default function Page() {
       <HalftonePage />
       <div className="tool-dir-wrap">
         <ToolsDirectoryGrid currentHref="/tools/halftone-generator" />
+        <FaqSection faqs={faqs} id="tool-faq-heading" />
       </div>
     </>
   );

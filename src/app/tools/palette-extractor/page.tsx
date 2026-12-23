@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
+import { FaqSection } from '@/components/FaqSection';
 import { ToolsDirectoryGrid } from '@/components/ToolsDirectoryGrid';
+import { TOOL_FAQS } from '@/data/toolFaqs';
 import { PaletteExtractorPage } from '@/components/tools/PaletteExtractorPage';
 import { buildPageMetadata, buildSoftwareJsonLd } from '@/lib/seo';
 
@@ -12,11 +14,13 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default function Page() {
+  const faqs = TOOL_FAQS['palette-extractor'] ?? [];
   const jsonLd = buildSoftwareJsonLd({
     name: 'VectorCraft Color Palette Extractor',
     description:
       'Extract perceptual HEX, RGB, HSL palettes, CSS variables, and SVG swatch strips from any image for free.',
     path: '/tools/palette-extractor',
+    faqs,
   });
   return (
     <>
@@ -24,6 +28,7 @@ export default function Page() {
       <PaletteExtractorPage />
       <div className="tool-dir-wrap">
         <ToolsDirectoryGrid currentHref="/tools/palette-extractor" />
+        <FaqSection faqs={faqs} id="tool-faq-heading" />
       </div>
     </>
   );

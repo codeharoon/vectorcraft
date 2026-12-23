@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
+import { FaqSection } from '@/components/FaqSection';
 import { ToolsDirectoryGrid } from '@/components/ToolsDirectoryGrid';
 import { CONVERTER_SEO_ROUTES, UTILITY_TOOLS } from '@/data/seoRoutes';
+import { TOOLS_HUB_FAQS } from '@/data/toolFaqs';
 import { buildPageMetadata, buildSoftwareJsonLd } from '@/lib/seo';
 
 export const metadata: Metadata = buildPageMetadata({
@@ -22,6 +24,7 @@ export default function ToolsHubPage() {
     description:
       'Directory of 24 free browser and FastAPI tools for vectorizing images, removing backgrounds, upscaling logos, optimizing SVGs, and generating maker cut files.',
     path: '/tools',
+    faqs: TOOLS_HUB_FAQS,
   });
 
   return (
@@ -106,6 +109,8 @@ export default function ToolsHubPage() {
           ))}
         </div>
       </section>
+
+      <FaqSection faqs={TOOLS_HUB_FAQS} id="tools-hub-faq-heading" />
     </main>
   );
 }

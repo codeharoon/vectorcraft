@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
+import { FaqSection } from '@/components/FaqSection';
 import { ToolsDirectoryGrid } from '@/components/ToolsDirectoryGrid';
+import { TOOL_FAQS } from '@/data/toolFaqs';
 import { FaviconGeneratorPage } from '@/components/tools/FaviconGeneratorPage';
 import { buildPageMetadata, buildSoftwareJsonLd } from '@/lib/seo';
 
@@ -12,11 +14,13 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default function Page() {
+  const faqs = TOOL_FAQS['favicon-generator'] ?? [];
   const jsonLd = buildSoftwareJsonLd({
     name: 'VectorCraft Favicon & App Icon Pack Generator',
     description:
       'Free favicon.ico, Apple Touch, Android PWA icon, and site.webmanifest ZIP generator.',
     path: '/tools/favicon-generator',
+    faqs,
   });
   return (
     <>
@@ -24,6 +28,7 @@ export default function Page() {
       <FaviconGeneratorPage />
       <div className="tool-dir-wrap">
         <ToolsDirectoryGrid currentHref="/tools/favicon-generator" />
+        <FaqSection faqs={faqs} id="tool-faq-heading" />
       </div>
     </>
   );

@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, BookOpen, Clock, Search, Tag } from 'lucide-react';
+import { FaqSection } from '@/components/FaqSection';
 import { ToolsDirectoryGrid } from '@/components/ToolsDirectoryGrid';
+import { BLOG_FAQS } from '@/data/toolFaqs';
 import { fetchPublishedPosts, formatBlogDate } from '@/lib/blogApi';
 import { SITE_URL, buildPageMetadata } from '@/lib/seo';
 
@@ -38,22 +40,33 @@ export default async function BlogIndexPage({
   const featured = !query && activeCategory === 'All' ? posts[0] : undefined;
   const gridPosts = featured ? posts.slice(1) : posts;
 
-  const blogSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'Blog',
-    name: 'VectorCraft Blog',
-    url: `${SITE_URL}/blog`,
-    description:
-      'Free guides on image vectorization, SVG optimization, Cricut Design Space cut files, and CNC/laser DXF preparation.',
-    blogPost: posts.map((p) => ({
-      '@type': 'BlogPosting',
-      headline: p.title,
-      url: `${SITE_URL}/blog/${p.slug}`,
-      datePublished: p.publishedAt || p.createdAt,
-      dateModified: p.updatedAt,
-      author: { '@type': 'Organization', name: p.author || 'VectorCraft Editorial' },
-    })),
-  };
+  const blogSchema = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Blog',
+      name: 'VectorCraft Blog',
+      url: `${SITE_URL}/blog`,
+      description:
+        'Free guides on image vectorization, SVG optimization, Cricut Design Space cut files, and CNC/laser DXF preparation.',
+      blogPost: posts.map((p) => ({
+        '@type': 'BlogPosting',
+        headline: p.title,
+        url: `${SITE_URL}/blog/${p.slug}`,
+        datePublished: p.publishedAt || p.createdAt,
+        dateModified: p.updatedAt,
+        author: { '@type': 'Organization', name: p.author || 'VectorCraft Editorial' },
+      })),
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: BLOG_FAQS.map((faq) => ({
+        '@type': 'Question',
+        name: faq.q,
+        acceptedAnswer: { '@type': 'Answer', text: faq.a },
+      })),
+    },
+  ];
 
   return (
     <main className="blog-page">
@@ -222,6 +235,7 @@ export default async function BlogIndexPage({
         )}
 
         <ToolsDirectoryGrid />
+        <FaqSection faqs={BLOG_FAQS} id="blog-faq-heading" />
       </div>
     </main>
   );

@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
+import { FaqSection } from '@/components/FaqSection';
 import { ToolsDirectoryGrid } from '@/components/ToolsDirectoryGrid';
+import { TOOL_FAQS } from '@/data/toolFaqs';
 import { BackgroundRemoverPage } from '@/components/tools/BackgroundRemoverPage';
 import { buildPageMetadata, buildSoftwareJsonLd } from '@/lib/seo';
 
@@ -12,11 +14,13 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default function Page() {
+  const faqs = TOOL_FAQS['background-remover'] ?? [];
   const jsonLd = buildSoftwareJsonLd({
     name: 'VectorCraft Free Background Remover',
     description:
       'Remove backgrounds from logos and illustrations into crisp transparent PNGs with zero signup.',
     path: '/tools/background-remover',
+    faqs,
   });
   return (
     <>
@@ -24,6 +28,7 @@ export default function Page() {
       <BackgroundRemoverPage />
       <div className="tool-dir-wrap">
         <ToolsDirectoryGrid currentHref="/tools/background-remover" />
+        <FaqSection faqs={faqs} id="tool-faq-heading" />
       </div>
     </>
   );

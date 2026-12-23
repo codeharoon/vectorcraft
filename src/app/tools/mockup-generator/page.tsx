@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
+import { FaqSection } from '@/components/FaqSection';
 import { ToolsDirectoryGrid } from '@/components/ToolsDirectoryGrid';
+import { TOOL_FAQS } from '@/data/toolFaqs';
 import { MockupGeneratorPage } from '@/components/tools/MockupGeneratorPage';
 import { buildPageMetadata, buildSoftwareJsonLd } from '@/lib/seo';
 
@@ -12,11 +14,13 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default function Page() {
+  const faqs = TOOL_FAQS['mockup-generator'] ?? [];
   const jsonLd = buildSoftwareJsonLd({
     name: 'VectorCraft Logo Merch Mockup Studio',
     description:
       'Preview SVG and PNG logos on t-shirts, coffee mugs, and business cards and download high-resolution PNG mockups for free.',
     path: '/tools/mockup-generator',
+    faqs,
   });
   return (
     <>
@@ -24,6 +28,7 @@ export default function Page() {
       <MockupGeneratorPage />
       <div className="tool-dir-wrap">
         <ToolsDirectoryGrid currentHref="/tools/mockup-generator" />
+        <FaqSection faqs={faqs} id="tool-faq-heading" />
       </div>
     </>
   );

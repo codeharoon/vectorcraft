@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
+import { FaqSection } from '@/components/FaqSection';
 import { ToolsDirectoryGrid } from '@/components/ToolsDirectoryGrid';
+import { TOOL_FAQS } from '@/data/toolFaqs';
 import { SvgToPngPage } from '@/components/tools/SvgToPngPage';
 import { buildPageMetadata, buildSoftwareJsonLd } from '@/lib/seo';
 
@@ -12,11 +14,13 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default function Page() {
+  const faqs = TOOL_FAQS['svg-to-png'] ?? [];
   const jsonLd = buildSoftwareJsonLd({
     name: 'VectorCraft SVG to PNG Converter',
     description:
       'Free SVG to PNG converter supporting custom 72-600 DPI print scaling and transparent backgrounds.',
     path: '/tools/svg-to-png',
+    faqs,
   });
   return (
     <>
@@ -24,6 +28,7 @@ export default function Page() {
       <SvgToPngPage />
       <div className="tool-dir-wrap">
         <ToolsDirectoryGrid currentHref="/tools/svg-to-png" />
+        <FaqSection faqs={faqs} id="tool-faq-heading" />
       </div>
     </>
   );

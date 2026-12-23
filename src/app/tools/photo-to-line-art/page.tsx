@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
+import { FaqSection } from '@/components/FaqSection';
 import { ToolsDirectoryGrid } from '@/components/ToolsDirectoryGrid';
+import { TOOL_FAQS } from '@/data/toolFaqs';
 import { LineArtPage } from '@/components/tools/LineArtPage';
 import { buildPageMetadata, buildSoftwareJsonLd } from '@/lib/seo';
 
@@ -12,11 +14,13 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default function Page() {
+  const faqs = TOOL_FAQS['photo-to-line-art'] ?? [];
   const jsonLd = buildSoftwareJsonLd({
     name: 'VectorCraft Photo to Line Art & Stencil Converter',
     description:
       'Convert photos into clean vector line art outlines or bold stencils for coloring books, tattoos, and engraving.',
     path: '/tools/photo-to-line-art',
+    faqs,
   });
   return (
     <>
@@ -24,6 +28,7 @@ export default function Page() {
       <LineArtPage />
       <div className="tool-dir-wrap">
         <ToolsDirectoryGrid currentHref="/tools/photo-to-line-art" />
+        <FaqSection faqs={faqs} id="tool-faq-heading" />
       </div>
     </>
   );

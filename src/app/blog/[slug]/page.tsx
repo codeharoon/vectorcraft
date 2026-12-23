@@ -2,8 +2,10 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowRight, Calendar, ChevronRight, Clock, Tag, User } from 'lucide-react';
+import { FaqSection } from '@/components/FaqSection';
 import { MarkdownRenderer } from '@/components/MarkdownRenderer';
 import { ToolsDirectoryGrid } from '@/components/ToolsDirectoryGrid';
+import { BLOG_FAQS } from '@/data/toolFaqs';
 import { fetchPublishedPostBySlug, formatBlogDate } from '@/lib/blogApi';
 import { SITE_URL, buildPageMetadata } from '@/lib/seo';
 
@@ -91,6 +93,15 @@ export default async function BlogPostPage({
         { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE_URL}/blog` },
         { '@type': 'ListItem', position: 3, name: post.title, item: canonical },
       ],
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: BLOG_FAQS.map((faq) => ({
+        '@type': 'Question',
+        name: faq.q,
+        acceptedAnswer: { '@type': 'Answer', text: faq.a },
+      })),
     },
   ];
 
@@ -213,6 +224,7 @@ export default async function BlogPostPage({
         )}
 
         <ToolsDirectoryGrid />
+        <FaqSection faqs={BLOG_FAQS} id="article-faq-heading" />
       </div>
     </main>
   );

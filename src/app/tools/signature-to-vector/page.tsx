@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
+import { FaqSection } from '@/components/FaqSection';
 import { ToolsDirectoryGrid } from '@/components/ToolsDirectoryGrid';
+import { TOOL_FAQS } from '@/data/toolFaqs';
 import { SignatureToVectorPage } from '@/components/tools/SignatureToVectorPage';
 import { buildPageMetadata, buildSoftwareJsonLd } from '@/lib/seo';
 
@@ -12,11 +14,13 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default function Page() {
+  const faqs = TOOL_FAQS['signature-to-vector'] ?? [];
   const jsonLd = buildSoftwareJsonLd({
     name: 'VectorCraft Signature to Vector & Transparent PNG Maker',
     description:
       'Remove paper shadows from photographed signatures or sign on a pad and export transparent PNG or Vector SVG for free.',
     path: '/tools/signature-to-vector',
+    faqs,
   });
   return (
     <>
@@ -24,6 +28,7 @@ export default function Page() {
       <SignatureToVectorPage />
       <div className="tool-dir-wrap">
         <ToolsDirectoryGrid currentHref="/tools/signature-to-vector" />
+        <FaqSection faqs={faqs} id="tool-faq-heading" />
       </div>
     </>
   );
