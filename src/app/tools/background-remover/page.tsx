@@ -1,26 +1,29 @@
 import type { Metadata } from 'next';
 import { FaqSection } from '@/components/FaqSection';
 import { ToolsDirectoryGrid } from '@/components/ToolsDirectoryGrid';
-import { TOOL_FAQS } from '@/data/toolFaqs';
 import { BackgroundRemoverPage } from '@/components/tools/BackgroundRemoverPage';
+import { getResolvedPageContent } from '@/lib/pageContent';
 import { buildPageMetadata, buildSoftwareJsonLd } from '@/lib/seo';
 
-export const metadata: Metadata = buildPageMetadata({
-  title: 'Free Background Remover & Transparent PNG Maker | VectorCraft',
-  description:
-    'Remove image backgrounds cleanly with outer flood-fill or color matching and soft edge feathering. Download transparent PNGs or send straight to the SVG vectorizer.',
-  path: '/tools/background-remover',
-  keywords: ['remove background free', 'transparent png maker', 'logo background remover'],
-});
+export const dynamic = 'force-dynamic';
 
-export default function Page() {
-  const faqs = TOOL_FAQS['background-remover'] ?? [];
+export async function generateMetadata(): Promise<Metadata> {
+  const resolved = await getResolvedPageContent('/tools/background-remover');
+  return buildPageMetadata({
+    title: resolved.seoTitle,
+    description: resolved.seoDescription,
+    path: '/tools/background-remover',
+    keywords: ['remove background free', 'transparent png maker', 'logo background remover'],
+  });
+}
+
+export default async function Page() {
+  const resolved = await getResolvedPageContent('/tools/background-remover');
   const jsonLd = buildSoftwareJsonLd({
     name: 'VectorCraft Free Background Remover',
-    description:
-      'Remove backgrounds from logos and illustrations into crisp transparent PNGs with zero signup.',
+    description: resolved.seoDescription,
     path: '/tools/background-remover',
-    faqs,
+    faqs: resolved.faqs,
   });
   return (
     <>
@@ -28,7 +31,7 @@ export default function Page() {
       <BackgroundRemoverPage />
       <div className="tool-dir-wrap">
         <ToolsDirectoryGrid currentHref="/tools/background-remover" />
-        <FaqSection faqs={faqs} id="tool-faq-heading" />
+        <FaqSection faqs={resolved.faqs} id="tool-faq-heading" />
       </div>
     </>
   );

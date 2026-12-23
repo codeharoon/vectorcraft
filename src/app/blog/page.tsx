@@ -3,25 +3,27 @@ import Link from 'next/link';
 import { ArrowRight, BookOpen, Clock, Search, Tag } from 'lucide-react';
 import { FaqSection } from '@/components/FaqSection';
 import { ToolsDirectoryGrid } from '@/components/ToolsDirectoryGrid';
-import { BLOG_FAQS } from '@/data/toolFaqs';
 import { fetchPublishedPosts, formatBlogDate } from '@/lib/blogApi';
+import { getResolvedPageContent } from '@/lib/pageContent';
 import { SITE_URL, buildPageMetadata } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = buildPageMetadata({
-  title: 'VectorCraft Blog — Vectorization Guides, Cricut Cut Files & Laser Prep',
-  description:
-    'Tutorials and workflows for converting PNG/JPG to SVG, EPS, DXF, and Vector PDF, preparing Cricut layers, cleaning blurry logos, and engraving on LightBurn.',
-  path: '/blog',
-  keywords: [
-    'vectorization tutorials',
-    'png to svg guide',
-    'cricut svg workflow',
-    'lightburn dxf guide',
-    'svg vs eps vs dxf',
-  ],
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const resolved = await getResolvedPageContent('/blog');
+  return buildPageMetadata({
+    title: resolved.seoTitle,
+    description: resolved.seoDescription,
+    path: '/blog',
+    keywords: [
+      'vectorization tutorials',
+      'png to svg guide',
+      'cricut svg workflow',
+      'lightburn dxf guide',
+      'svg vs eps vs dxf',
+    ],
+  });
+}
 
 export default async function BlogIndexPage({
   searchParams,
@@ -32,10 +34,13 @@ export default async function BlogIndexPage({
   const activeCategory = sp.category || 'All';
   const query = sp.q || '';
 
-  const { posts, categories } = await fetchPublishedPosts({
-    category: activeCategory !== 'All' ? activeCategory : undefined,
-    q: query || undefined,
-  });
+  const [resolved, { posts, categories }] = await Promise.all([
+    getResolvedPageContent('/blog'),
+    fetchPublishedPosts({
+      category: activeCategory !== 'All' ? activeCategory : undefined,
+      q: query || undefined,
+    }),
+  ]);
 
   const featured = !query && activeCategory === 'All' ? posts[0] : undefined;
   const gridPosts = featured ? posts.slice(1) : posts;
@@ -44,10 +49,9 @@ export default async function BlogIndexPage({
     {
       '@context': 'https://schema.org',
       '@type': 'Blog',
-      name: 'VectorCraft Blog',
+      name: resolved.h1 || 'VectorCraft Blog',
       url: `${SITE_URL}/blog`,
-      description:
-        'Free guides on image vectorization, SVG optimization, Cricut Design Space cut files, and CNC/laser DXF preparation.',
+      description: resolved.seoDescription,
       blogPost: posts.map((p) => ({
         '@type': 'BlogPosting',
         headline: p.title,
@@ -57,15 +61,19 @@ export default async function BlogIndexPage({
         author: { '@type': 'Organization', name: p.author || 'VectorCraft Editorial' },
       })),
     },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      mainEntity: BLOG_FAQS.map((faq) => ({
-        '@type': 'Question',
-        name: faq.q,
-        acceptedAnswer: { '@type': 'Answer', text: faq.a },
-      })),
-    },
+    ...(resolved.faqs.length > 0
+      ? [
+          {
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: resolved.faqs.map((faq) => ({
+              '@type': 'Question',
+              name: faq.q,
+              acceptedAnswer: { '@type': 'Answer', text: faq.a },
+            })),
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -83,10 +91,8 @@ export default async function BlogIndexPage({
                 <BookOpen size={12} style={{ marginRight: 5, verticalAlign: '-1px' }} />
                 Guides &amp; Tutorials
               </span>
-              <h1>VectorCraft Blog</h1>
-              <p className="blog-lead">
-                Practical playbooks for crisp vector tracing, Cricut &amp; vinyl cut layers, commercial print formats, and laser engraving workflows.
-              </p>
+              <h1>{resolved.h1}</h1>
+              <p className="blog-lead">{resolved.subtitle}</p>
             </div>
 
             <form action="/blog" method="get" className="blog-search-form" role="search">
@@ -235,7 +241,7 @@ export default async function BlogIndexPage({
         )}
 
         <ToolsDirectoryGrid />
-        <FaqSection faqs={BLOG_FAQS} id="blog-faq-heading" />
+        <FaqSection faqs={resolved.faqs} id="blog-faq-heading" />
       </div>
     </main>
   );

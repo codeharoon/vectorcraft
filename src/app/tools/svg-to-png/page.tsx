@@ -1,26 +1,29 @@
 import type { Metadata } from 'next';
 import { FaqSection } from '@/components/FaqSection';
 import { ToolsDirectoryGrid } from '@/components/ToolsDirectoryGrid';
-import { TOOL_FAQS } from '@/data/toolFaqs';
 import { SvgToPngPage } from '@/components/tools/SvgToPngPage';
+import { getResolvedPageContent } from '@/lib/pageContent';
 import { buildPageMetadata, buildSoftwareJsonLd } from '@/lib/seo';
 
-export const metadata: Metadata = buildPageMetadata({
-  title: 'Free SVG to PNG Converter — Custom Print DPI & Transparent Background | VectorCraft',
-  description:
-    'Convert SVG vectors into crisp high-resolution PNG images at 72, 150, 300, or 600 DPI with transparent or custom solid backgrounds.',
-  path: '/tools/svg-to-png',
-  keywords: ['svg to png', 'svg to png 300 dpi', 'transparent svg to png'],
-});
+export const dynamic = 'force-dynamic';
 
-export default function Page() {
-  const faqs = TOOL_FAQS['svg-to-png'] ?? [];
+export async function generateMetadata(): Promise<Metadata> {
+  const resolved = await getResolvedPageContent('/tools/svg-to-png');
+  return buildPageMetadata({
+    title: resolved.seoTitle,
+    description: resolved.seoDescription,
+    path: '/tools/svg-to-png',
+    keywords: ['svg to png', 'svg to png 300 dpi', 'transparent svg to png'],
+  });
+}
+
+export default async function Page() {
+  const resolved = await getResolvedPageContent('/tools/svg-to-png');
   const jsonLd = buildSoftwareJsonLd({
     name: 'VectorCraft SVG to PNG Converter',
-    description:
-      'Free SVG to PNG converter supporting custom 72-600 DPI print scaling and transparent backgrounds.',
+    description: resolved.seoDescription,
     path: '/tools/svg-to-png',
-    faqs,
+    faqs: resolved.faqs,
   });
   return (
     <>
@@ -28,7 +31,7 @@ export default function Page() {
       <SvgToPngPage />
       <div className="tool-dir-wrap">
         <ToolsDirectoryGrid currentHref="/tools/svg-to-png" />
-        <FaqSection faqs={faqs} id="tool-faq-heading" />
+        <FaqSection faqs={resolved.faqs} id="tool-faq-heading" />
       </div>
     </>
   );

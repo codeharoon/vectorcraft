@@ -2,14 +2,14 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ChevronRight } from 'lucide-react';
-import {
-  CONVERTER_SEO_ROUTES,
-  getConverterRoute,
-} from '@/data/seoRoutes';
+import { FaqSection } from '@/components/FaqSection';
 import { ToolsDirectoryGrid } from '@/components/ToolsDirectoryGrid';
 import { VectorizerStudio } from '@/components/VectorizerStudio';
+import { CONVERTER_SEO_ROUTES, getConverterRoute } from '@/data/seoRoutes';
+import { getResolvedPageContent } from '@/lib/pageContent';
 import { buildPageMetadata, buildSoftwareJsonLd } from '@/lib/seo';
 
+export const dynamic = 'force-dynamic';
 export const dynamicParams = false;
 
 export function generateStaticParams(): Array<{ converter: string }> {
@@ -25,9 +25,11 @@ export async function generateMetadata({
   const route = getConverterRoute(converter);
   if (!route) return {};
 
+  const resolved = await getResolvedPageContent(route.path);
+
   return buildPageMetadata({
-    title: route.titleTag,
-    description: route.metaDescription,
+    title: resolved.seoTitle,
+    description: resolved.seoDescription,
     path: route.path,
     keywords: [
       route.shortTitle.toLowerCase(),
@@ -47,11 +49,13 @@ export default async function ConverterPage({
   const route = getConverterRoute(converter);
   if (!route) notFound();
 
+  const resolved = await getResolvedPageContent(route.path);
+
   const jsonLd = buildSoftwareJsonLd({
-    name: route.h1,
-    description: route.metaDescription,
+    name: resolved.h1,
+    description: resolved.seoDescription,
     path: route.path,
-    faqs: route.faqs,
+    faqs: resolved.faqs,
     steps: route.workflowSteps,
   });
 
@@ -83,8 +87,8 @@ export default async function ConverterPage({
                 </span>
                 <span className="seo-format-tag">100% Free · No Signup</span>
               </div>
-              <h1 id="seo-h1">{route.h1}</h1>
-              <p className="seo-subtitle">{route.subtitle}</p>
+              <h1 id="seo-h1">{resolved.h1}</h1>
+              <p className="seo-subtitle">{resolved.subtitle}</p>
             </div>
 
             <div className="seo-prep-links">
@@ -111,7 +115,7 @@ export default async function ConverterPage({
         />
       </section>
 
-      {/* Server-Rendered SEO & AEO Content: Highlights, Spec Summary, Workflow, FAQs, Internal Links */}
+      {/* Server-Rendered SEO & AEO Content */}
       <div className="seo-content-container">
         <section className="seo-section">
           <h2 className="seo-section-heading">
@@ -140,17 +144,7 @@ export default async function ConverterPage({
           </div>
         </section>
 
-        <section className="seo-section">
-          <h2 className="seo-section-heading">Frequently asked questions</h2>
-          <div className="seo-faq-list">
-            {route.faqs.map((faq) => (
-              <details key={faq.q} className="seo-faq-item" open>
-                <summary>{faq.q}</summary>
-                <p>{faq.a}</p>
-              </details>
-            ))}
-          </div>
-        </section>
+        <FaqSection faqs={resolved.faqs} id="converter-faq-heading" defaultOpenAll />
 
         <ToolsDirectoryGrid currentHref={route.path} />
       </div>

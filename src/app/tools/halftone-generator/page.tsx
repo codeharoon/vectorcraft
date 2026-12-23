@@ -1,26 +1,29 @@
 import type { Metadata } from 'next';
 import { FaqSection } from '@/components/FaqSection';
 import { ToolsDirectoryGrid } from '@/components/ToolsDirectoryGrid';
-import { TOOL_FAQS } from '@/data/toolFaqs';
 import { HalftonePage } from '@/components/tools/HalftonePage';
+import { getResolvedPageContent } from '@/lib/pageContent';
 import { buildPageMetadata, buildSoftwareJsonLd } from '@/lib/seo';
 
-export const metadata: Metadata = buildPageMetadata({
-  title: 'Free Halftone Dot & Screen-Print SVG Generator | VectorCraft',
-  description:
-    'Convert images into resolution-independent Vector SVG halftone dots, diamonds, and engraving lines at 0-45 degree screen angles for screen printing, DTF, and laser engraving.',
-  path: '/tools/halftone-generator',
-  keywords: ['halftone image generator', 'halftone svg', 'dtf halftone dot maker'],
-});
+export const dynamic = 'force-dynamic';
 
-export default function Page() {
-  const faqs = TOOL_FAQS['halftone-generator'] ?? [];
+export async function generateMetadata(): Promise<Metadata> {
+  const resolved = await getResolvedPageContent('/tools/halftone-generator');
+  return buildPageMetadata({
+    title: resolved.seoTitle,
+    description: resolved.seoDescription,
+    path: '/tools/halftone-generator',
+    keywords: ['halftone image generator', 'halftone svg', 'dtf halftone dot maker'],
+  });
+}
+
+export default async function Page() {
+  const resolved = await getResolvedPageContent('/tools/halftone-generator');
   const jsonLd = buildSoftwareJsonLd({
     name: 'VectorCraft Halftone Dot SVG Generator',
-    description:
-      'Free geometric SVG halftone dot, diamond, and engraving-line generator for DTF, screen printing, and lasers.',
+    description: resolved.seoDescription,
     path: '/tools/halftone-generator',
-    faqs,
+    faqs: resolved.faqs,
   });
   return (
     <>
@@ -28,7 +31,7 @@ export default function Page() {
       <HalftonePage />
       <div className="tool-dir-wrap">
         <ToolsDirectoryGrid currentHref="/tools/halftone-generator" />
-        <FaqSection faqs={faqs} id="tool-faq-heading" />
+        <FaqSection faqs={resolved.faqs} id="tool-faq-heading" />
       </div>
     </>
   );

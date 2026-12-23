@@ -5,8 +5,8 @@ import { ArrowLeft, ArrowRight, Calendar, ChevronRight, Clock, Tag, User } from 
 import { FaqSection } from '@/components/FaqSection';
 import { MarkdownRenderer } from '@/components/MarkdownRenderer';
 import { ToolsDirectoryGrid } from '@/components/ToolsDirectoryGrid';
-import { BLOG_FAQS } from '@/data/toolFaqs';
 import { fetchPublishedPostBySlug, formatBlogDate } from '@/lib/blogApi';
+import { getResolvedPageContent } from '@/lib/pageContent';
 import { SITE_URL, buildPageMetadata } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
@@ -48,13 +48,17 @@ export default async function BlogPostPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const data = await fetchPublishedPostBySlug(slug);
+  const [data, blogDefaults] = await Promise.all([
+    fetchPublishedPostBySlug(slug),
+    getResolvedPageContent('/blog'),
+  ]);
   if (!data) {
     notFound();
   }
 
   const { post, related } = data;
   const canonical = `${SITE_URL}/blog/${post.slug}`;
+  const articleFaqs = post.faqs && post.faqs.length > 0 ? post.faqs : blogDefaults.faqs;
 
   const articleJsonLd = [
     {
@@ -94,15 +98,19 @@ export default async function BlogPostPage({
         { '@type': 'ListItem', position: 3, name: post.title, item: canonical },
       ],
     },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      mainEntity: BLOG_FAQS.map((faq) => ({
-        '@type': 'Question',
-        name: faq.q,
-        acceptedAnswer: { '@type': 'Answer', text: faq.a },
-      })),
-    },
+    ...(articleFaqs.length > 0
+      ? [
+          {
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: articleFaqs.map((faq) => ({
+              '@type': 'Question',
+              name: faq.q,
+              acceptedAnswer: { '@type': 'Answer', text: faq.a },
+            })),
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -224,7 +232,7 @@ export default async function BlogPostPage({
         )}
 
         <ToolsDirectoryGrid />
-        <FaqSection faqs={BLOG_FAQS} id="article-faq-heading" />
+        <FaqSection faqs={articleFaqs} id="article-faq-heading" />
       </div>
     </main>
   );

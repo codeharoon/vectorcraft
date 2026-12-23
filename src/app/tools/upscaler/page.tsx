@@ -1,26 +1,29 @@
 import type { Metadata } from 'next';
 import { FaqSection } from '@/components/FaqSection';
 import { ToolsDirectoryGrid } from '@/components/ToolsDirectoryGrid';
-import { TOOL_FAQS } from '@/data/toolFaqs';
 import { UpscalerPage } from '@/components/tools/UpscalerPage';
+import { getResolvedPageContent } from '@/lib/pageContent';
 import { buildPageMetadata, buildSoftwareJsonLd } from '@/lib/seo';
 
-export const metadata: Metadata = buildPageMetadata({
-  title: 'Free Logo Upscaler & JPEG Artifact Denoiser | VectorCraft',
-  description:
-    'Upscale blurry low-resolution logos 2x or 4x while removing JPEG compression blocks and sharpening edges before converting them to SVG.',
-  path: '/tools/upscaler',
-  keywords: ['upscale image free', 'unblur logo', 'remove jpeg artifacts'],
-});
+export const dynamic = 'force-dynamic';
 
-export default function Page() {
-  const faqs = TOOL_FAQS['upscaler'] ?? [];
+export async function generateMetadata(): Promise<Metadata> {
+  const resolved = await getResolvedPageContent('/tools/upscaler');
+  return buildPageMetadata({
+    title: resolved.seoTitle,
+    description: resolved.seoDescription,
+    path: '/tools/upscaler',
+    keywords: ['upscale image free', 'unblur logo', 'remove jpeg artifacts'],
+  });
+}
+
+export default async function Page() {
+  const resolved = await getResolvedPageContent('/tools/upscaler');
   const jsonLd = buildSoftwareJsonLd({
     name: 'VectorCraft Logo Upscaler & JPEG Denoiser',
-    description:
-      'Free 2x/4x logo upscaler and edge-preserving JPEG artifact denoiser for cleaner vectorization.',
+    description: resolved.seoDescription,
     path: '/tools/upscaler',
-    faqs,
+    faqs: resolved.faqs,
   });
   return (
     <>
@@ -28,7 +31,7 @@ export default function Page() {
       <UpscalerPage />
       <div className="tool-dir-wrap">
         <ToolsDirectoryGrid currentHref="/tools/upscaler" />
-        <FaqSection faqs={faqs} id="tool-faq-heading" />
+        <FaqSection faqs={resolved.faqs} id="tool-faq-heading" />
       </div>
     </>
   );

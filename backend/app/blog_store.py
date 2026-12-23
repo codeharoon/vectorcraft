@@ -209,6 +209,7 @@ def init_blog_db() -> None:
                     cover_image TEXT NOT NULL DEFAULT '',
                     category TEXT NOT NULL DEFAULT 'Guides',
                     tags_json TEXT NOT NULL DEFAULT '[]',
+                    faqs_json TEXT NOT NULL DEFAULT '[]',
                     author TEXT NOT NULL DEFAULT 'VectorCraft Team',
                     status TEXT NOT NULL DEFAULT 'draft',
                     seo_title TEXT NOT NULL DEFAULT '',
@@ -217,6 +218,28 @@ def init_blog_db() -> None:
                     created_at TEXT NOT NULL,
                     updated_at TEXT NOT NULL,
                     published_at TEXT
+                )
+                """
+            )
+            cols = {
+                r["name"]
+                for r in conn.execute("PRAGMA table_info(blog_posts)").fetchall()
+            }
+            if "faqs_json" not in cols:
+                conn.execute(
+                    "ALTER TABLE blog_posts ADD COLUMN faqs_json TEXT NOT NULL DEFAULT '[]'"
+                )
+
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS page_overrides (
+                    page_key TEXT PRIMARY KEY,
+                    seo_title TEXT NOT NULL DEFAULT '',
+                    seo_description TEXT NOT NULL DEFAULT '',
+                    h1 TEXT NOT NULL DEFAULT '',
+                    subtitle TEXT NOT NULL DEFAULT '',
+                    faqs_json TEXT,
+                    updated_at TEXT NOT NULL
                 )
                 """
             )
@@ -236,10 +259,10 @@ def init_blog_db() -> None:
                         """
                         INSERT INTO blog_posts (
                             id, slug, title, excerpt, content, cover_image,
-                            category, tags_json, author, status, seo_title,
+                            category, tags_json, faqs_json, author, status, seo_title,
                             seo_description, reading_time_min, created_at,
                             updated_at, published_at
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                         """,
                         (
                             post_id,
@@ -250,6 +273,7 @@ def init_blog_db() -> None:
                             post["cover_image"],
                             post["category"],
                             json.dumps(post["tags"]),
+                            json.dumps(post.get("faqs", [])),
                             post["author"],
                             post["status"],
                             post["seo_title"],
@@ -265,6 +289,20 @@ def init_blog_db() -> None:
             conn.close()
 
 
+def _normalize_faqs(raw: Any) -> List[Dict[str, str]]:
+    if not isinstance(raw, list):
+        return []
+    cleaned: List[Dict[str, str]] = []
+    for item in raw:
+        if not isinstance(item, dict):
+            continue
+        q = str(item.get("q") or "").strip()
+        a = str(item.get("a") or "").strip()
+        if q and a:
+            cleaned.append({"q": q, "a": a})
+    return cleaned
+
+
 def _row_to_dict(row: sqlite3.Row) -> Dict[str, Any]:
     try:
         tags = json.loads(row["tags_json"] or "[]")
@@ -272,6 +310,10 @@ def _row_to_dict(row: sqlite3.Row) -> Dict[str, Any]:
             tags = []
     except json.JSONDecodeError:
         tags = []
+    try:
+        faqs = _normalize_faqs(json.loads(row["faqs_json"] or "[]"))
+    except (json.JSONDecodeError, KeyError, IndexError):
+        faqs = []
     return {
         "id": row["id"],
         "slug": row["slug"],
@@ -281,6 +323,7 @@ def _row_to_dict(row: sqlite3.Row) -> Dict[str, Any]:
         "coverImage": row["cover_image"],
         "category": row["category"],
         "tags": [str(t) for t in tags],
+        "faqs": faqs,
         "author": row["author"],
         "status": row["status"],
         "seoTitle": row["seo_title"],
@@ -398,6 +441,7 @@ def create_post(payload: Dict[str, Any]) -> Dict[str, Any]:
         excerpt = (plain[:177] + "...") if len(plain) > 180 else plain
 
     tags = [str(t).strip() for t in (payload.get("tags") or []) if str(t).strip()]
+    faqs = _normalize_faqs(payload.get("faqs"))
 
     with _DB_LOCK:
         conn = _connect()
@@ -407,10 +451,10 @@ def create_post(payload: Dict[str, Any]) -> Dict[str, Any]:
                 """
                 INSERT INTO blog_posts (
                     id, slug, title, excerpt, content, cover_image,
-                    category, tags_json, author, status, seo_title,
+                    category, tags_json, faqs_json, author, status, seo_title,
                     seo_description, reading_time_min, created_at,
                     updated_at, published_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     post_id,
@@ -421,6 +465,7 @@ def create_post(payload: Dict[str, Any]) -> Dict[str, Any]:
                     (payload.get("coverImage") or "").strip(),
                     (payload.get("category") or "Guides").strip() or "Guides",
                     json.dumps(tags),
+                    json.dumps(faqs),
                     (payload.get("author") or "VectorCraft Editorial").strip() or "VectorCraft Editorial",
                     status,
                     (payload.get("seoTitle") or "").strip(),
@@ -481,6 +526,11 @@ def update_post(post_id: str, payload: Dict[str, Any]) -> Optional[Dict[str, Any
             else:
                 tags_json = existing["tags_json"]
 
+            if payload.get("faqs") is not None:
+                faqs_json = json.dumps(_normalize_faqs(payload["faqs"]))
+            else:
+                faqs_json = existing["faqs_json"]
+
             status = existing["status"]
             if payload.get("status") in ("draft", "published"):
                 status = payload["status"]
@@ -493,8 +543,9 @@ def update_post(post_id: str, payload: Dict[str, Any]) -> Optional[Dict[str, Any
                 """
                 UPDATE blog_posts
                 SET slug = ?, title = ?, excerpt = ?, content = ?, cover_image = ?,
-                    category = ?, tags_json = ?, author = ?, status = ?, seo_title = ?,
-                    seo_description = ?, reading_time_min = ?, updated_at = ?, published_at = ?
+                    category = ?, tags_json = ?, faqs_json = ?, author = ?, status = ?,
+                    seo_title = ?, seo_description = ?, reading_time_min = ?,
+                    updated_at = ?, published_at = ?
                 WHERE id = ?
                 """,
                 (
@@ -505,6 +556,7 @@ def update_post(post_id: str, payload: Dict[str, Any]) -> Optional[Dict[str, Any
                     cover_image,
                     category,
                     tags_json,
+                    faqs_json,
                     author,
                     status,
                     seo_title,
@@ -528,6 +580,102 @@ def delete_post(post_id: str) -> bool:
         conn = _connect()
         try:
             cur = conn.execute("DELETE FROM blog_posts WHERE id = ?", (post_id,))
+            conn.commit()
+            return cur.rowcount > 0
+        finally:
+            conn.close()
+
+
+# -------------------- Page SEO & FAQ Overrides --------------------
+
+
+def _page_row_to_dict(row: sqlite3.Row) -> Dict[str, Any]:
+    faqs: Optional[List[Dict[str, str]]] = None
+    if row["faqs_json"] is not None:
+        try:
+            faqs = _normalize_faqs(json.loads(row["faqs_json"]))
+        except json.JSONDecodeError:
+            faqs = []
+    return {
+        "pageKey": row["page_key"],
+        "seoTitle": row["seo_title"],
+        "seoDescription": row["seo_description"],
+        "h1": row["h1"],
+        "subtitle": row["subtitle"],
+        "faqs": faqs,
+        "updatedAt": row["updated_at"],
+    }
+
+
+def list_page_overrides() -> Dict[str, Dict[str, Any]]:
+    init_blog_db()
+    with _DB_LOCK:
+        conn = _connect()
+        try:
+            rows = conn.execute("SELECT * FROM page_overrides ORDER BY page_key ASC").fetchall()
+            return {row["page_key"]: _page_row_to_dict(row) for row in rows}
+        finally:
+            conn.close()
+
+
+def get_page_override(page_key: str) -> Optional[Dict[str, Any]]:
+    init_blog_db()
+    with _DB_LOCK:
+        conn = _connect()
+        try:
+            row = conn.execute(
+                "SELECT * FROM page_overrides WHERE page_key = ?",
+                (page_key,),
+            ).fetchone()
+            return _page_row_to_dict(row) if row else None
+        finally:
+            conn.close()
+
+
+def upsert_page_override(page_key: str, payload: Dict[str, Any]) -> Dict[str, Any]:
+    init_blog_db()
+    now = _utc_now()
+    seo_title = (payload.get("seoTitle") or "").strip()
+    seo_description = (payload.get("seoDescription") or "").strip()
+    h1 = (payload.get("h1") or "").strip()
+    subtitle = (payload.get("subtitle") or "").strip()
+    faqs_raw = payload.get("faqs")
+    faqs_json = json.dumps(_normalize_faqs(faqs_raw)) if faqs_raw is not None else None
+
+    with _DB_LOCK:
+        conn = _connect()
+        try:
+            conn.execute(
+                """
+                INSERT INTO page_overrides (
+                    page_key, seo_title, seo_description, h1, subtitle, faqs_json, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(page_key) DO UPDATE SET
+                    seo_title = excluded.seo_title,
+                    seo_description = excluded.seo_description,
+                    h1 = excluded.h1,
+                    subtitle = excluded.subtitle,
+                    faqs_json = excluded.faqs_json,
+                    updated_at = excluded.updated_at
+                """,
+                (page_key, seo_title, seo_description, h1, subtitle, faqs_json, now),
+            )
+            conn.commit()
+            row = conn.execute(
+                "SELECT * FROM page_overrides WHERE page_key = ?",
+                (page_key,),
+            ).fetchone()
+            return _page_row_to_dict(row)
+        finally:
+            conn.close()
+
+
+def delete_page_override(page_key: str) -> bool:
+    init_blog_db()
+    with _DB_LOCK:
+        conn = _connect()
+        try:
+            cur = conn.execute("DELETE FROM page_overrides WHERE page_key = ?", (page_key,))
             conn.commit()
             return cur.rowcount > 0
         finally:

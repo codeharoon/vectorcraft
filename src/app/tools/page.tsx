@@ -4,27 +4,30 @@ import { ArrowRight } from 'lucide-react';
 import { FaqSection } from '@/components/FaqSection';
 import { ToolsDirectoryGrid } from '@/components/ToolsDirectoryGrid';
 import { CONVERTER_SEO_ROUTES, UTILITY_TOOLS } from '@/data/seoRoutes';
-import { TOOLS_HUB_FAQS } from '@/data/toolFaqs';
+import { getResolvedPageContent } from '@/lib/pageContent';
 import { buildPageMetadata, buildSoftwareJsonLd } from '@/lib/seo';
 
-export const metadata: Metadata = buildPageMetadata({
-  title:
-    'All 24 Free Image & Vector Tools — Converters, BG Remover, Upscaler & SVG Utilities | VectorCraft',
-  description:
-    'Explore all 24 free VectorCraft tools: PNG/JPG/WebP/GIF/BMP to SVG, EPS, PDF, DXF, Cricut & LightBurn converters, Background Remover, Upscaler, Signature, Halftone, Favicon Pack, SVG Editor & Batch Vectorizer.',
-  path: '/tools',
-});
+export const dynamic = 'force-dynamic';
 
-export default function ToolsHubPage() {
+export async function generateMetadata(): Promise<Metadata> {
+  const resolved = await getResolvedPageContent('/tools');
+  return buildPageMetadata({
+    title: resolved.seoTitle,
+    description: resolved.seoDescription,
+    path: '/tools',
+  });
+}
+
+export default async function ToolsHubPage() {
+  const resolved = await getResolvedPageContent('/tools');
   const formatConverters = CONVERTER_SEO_ROUTES.filter((r) => r.category !== 'maker');
   const makerConverters = CONVERTER_SEO_ROUTES.filter((r) => r.category === 'maker');
 
   const jsonLd = buildSoftwareJsonLd({
-    name: 'VectorCraft Free Image & Vector Toolkit',
-    description:
-      'Directory of 24 free browser and FastAPI tools for vectorizing images, removing backgrounds, upscaling logos, optimizing SVGs, and generating maker cut files.',
+    name: resolved.h1 || 'VectorCraft Free Image & Vector Toolkit',
+    description: resolved.seoDescription,
     path: '/tools',
-    faqs: TOOLS_HUB_FAQS,
+    faqs: resolved.faqs,
   });
 
   return (
@@ -37,10 +40,8 @@ export default function ToolsHubPage() {
       <header className="tool-hero">
         <div>
           <span className="eyebrow">100% Free · Zero Signup · 24 Tools</span>
-          <h1>Image Cleanup, Vector Converters &amp; Maker Utilities</h1>
-          <p className="tool-lead">
-            Pre-process messy logos, convert raster artwork to SVG, EPS, Vector PDF, or AutoCAD DXF, edit SVGs, and batch-export ZIP archives—all completely free.
-          </p>
+          <h1>{resolved.h1}</h1>
+          <p className="tool-lead">{resolved.subtitle}</p>
         </div>
         <div className="tool-hero-actions">
           <Link href="/" className="btn btn-primary" style={{ textDecoration: 'none' }}>
@@ -110,7 +111,7 @@ export default function ToolsHubPage() {
         </div>
       </section>
 
-      <FaqSection faqs={TOOLS_HUB_FAQS} id="tools-hub-faq-heading" />
+      <FaqSection faqs={resolved.faqs} id="tools-hub-faq-heading" />
     </main>
   );
 }

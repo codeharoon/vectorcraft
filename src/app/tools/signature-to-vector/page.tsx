@@ -1,26 +1,29 @@
 import type { Metadata } from 'next';
 import { FaqSection } from '@/components/FaqSection';
 import { ToolsDirectoryGrid } from '@/components/ToolsDirectoryGrid';
-import { TOOL_FAQS } from '@/data/toolFaqs';
 import { SignatureToVectorPage } from '@/components/tools/SignatureToVectorPage';
+import { getResolvedPageContent } from '@/lib/pageContent';
 import { buildPageMetadata, buildSoftwareJsonLd } from '@/lib/seo';
 
-export const metadata: Metadata = buildPageMetadata({
-  title: 'Free Signature to Vector & Transparent PNG Maker | VectorCraft',
-  description:
-    'Convert a photo of a handwritten signature on paper—or draw one directly—into a crisp transparent PNG or scalable SVG for contracts, stamps, and laser engraving.',
-  path: '/tools/signature-to-vector',
-  keywords: ['signature to png', 'transparent signature maker', 'convert signature to svg'],
-});
+export const dynamic = 'force-dynamic';
 
-export default function Page() {
-  const faqs = TOOL_FAQS['signature-to-vector'] ?? [];
+export async function generateMetadata(): Promise<Metadata> {
+  const resolved = await getResolvedPageContent('/tools/signature-to-vector');
+  return buildPageMetadata({
+    title: resolved.seoTitle,
+    description: resolved.seoDescription,
+    path: '/tools/signature-to-vector',
+    keywords: ['signature to png', 'transparent signature maker', 'convert signature to svg'],
+  });
+}
+
+export default async function Page() {
+  const resolved = await getResolvedPageContent('/tools/signature-to-vector');
   const jsonLd = buildSoftwareJsonLd({
     name: 'VectorCraft Signature to Vector & Transparent PNG Maker',
-    description:
-      'Remove paper shadows from photographed signatures or sign on a pad and export transparent PNG or Vector SVG for free.',
+    description: resolved.seoDescription,
     path: '/tools/signature-to-vector',
-    faqs,
+    faqs: resolved.faqs,
   });
   return (
     <>
@@ -28,7 +31,7 @@ export default function Page() {
       <SignatureToVectorPage />
       <div className="tool-dir-wrap">
         <ToolsDirectoryGrid currentHref="/tools/signature-to-vector" />
-        <FaqSection faqs={faqs} id="tool-faq-heading" />
+        <FaqSection faqs={resolved.faqs} id="tool-faq-heading" />
       </div>
     </>
   );

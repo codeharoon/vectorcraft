@@ -1,26 +1,29 @@
 import type { Metadata } from 'next';
 import { FaqSection } from '@/components/FaqSection';
 import { ToolsDirectoryGrid } from '@/components/ToolsDirectoryGrid';
-import { TOOL_FAQS } from '@/data/toolFaqs';
 import { SvgOptimizerPage } from '@/components/tools/SvgOptimizerPage';
+import { getResolvedPageContent } from '@/lib/pageContent';
 import { buildPageMetadata, buildSoftwareJsonLd } from '@/lib/seo';
 
-export const metadata: Metadata = buildPageMetadata({
-  title: 'Free SVG Optimizer & Minifier — Compress & Clean SVG Code | VectorCraft',
-  description:
-    'Minify and clean SVG files online by stripping editor metadata, comments, empty groups, and excess decimal precision with live byte savings.',
-  path: '/tools/svg-optimizer',
-  keywords: ['minify svg', 'compress svg', 'svg cleaner online'],
-});
+export const dynamic = 'force-dynamic';
 
-export default function Page() {
-  const faqs = TOOL_FAQS['svg-optimizer'] ?? [];
+export async function generateMetadata(): Promise<Metadata> {
+  const resolved = await getResolvedPageContent('/tools/svg-optimizer');
+  return buildPageMetadata({
+    title: resolved.seoTitle,
+    description: resolved.seoDescription,
+    path: '/tools/svg-optimizer',
+    keywords: ['minify svg', 'compress svg', 'svg cleaner online'],
+  });
+}
+
+export default async function Page() {
+  const resolved = await getResolvedPageContent('/tools/svg-optimizer');
   const jsonLd = buildSoftwareJsonLd({
     name: 'VectorCraft SVG Optimizer & Minifier',
-    description:
-      'Free online SVG cleaner and minifier removing editor junk and shrinking SVG file sizes.',
+    description: resolved.seoDescription,
     path: '/tools/svg-optimizer',
-    faqs,
+    faqs: resolved.faqs,
   });
   return (
     <>
@@ -28,7 +31,7 @@ export default function Page() {
       <SvgOptimizerPage />
       <div className="tool-dir-wrap">
         <ToolsDirectoryGrid currentHref="/tools/svg-optimizer" />
-        <FaqSection faqs={faqs} id="tool-faq-heading" />
+        <FaqSection faqs={resolved.faqs} id="tool-faq-heading" />
       </div>
     </>
   );

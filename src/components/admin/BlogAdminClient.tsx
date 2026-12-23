@@ -9,6 +9,7 @@ import {
   Eye,
   FilePlus2,
   FileText,
+  Globe,
   Heading2,
   Heading3,
   ImagePlus,
@@ -25,6 +26,8 @@ import {
   Upload,
 } from 'lucide-react';
 import { MarkdownRenderer } from '@/components/MarkdownRenderer';
+import { FaqListEditor } from '@/components/admin/FaqListEditor';
+import { PagesSeoEditor } from '@/components/admin/PagesSeoEditor';
 import {
   adminCreatePost,
   adminDeletePost,
@@ -35,7 +38,9 @@ import {
   adminVerifyToken,
   formatBlogDate,
   type BlogPost,
+  type FaqItem,
 } from '@/lib/blogApi';
+import { EDITABLE_PAGES } from '@/lib/pageContent';
 
 const TOKEN_STORAGE_KEY = 'vectorcraft_admin_token';
 
@@ -58,6 +63,7 @@ interface EditorDraft {
   coverImage: string;
   category: string;
   tagsInput: string;
+  faqs: FaqItem[];
   author: string;
   status: 'draft' | 'published';
   seoTitle: string;
@@ -83,6 +89,7 @@ function emptyDraft(): EditorDraft {
     coverImage: '',
     category: 'Tutorials',
     tagsInput: 'SVG, Vectorize',
+    faqs: [],
     author: 'VectorCraft Editorial',
     status: 'draft',
     seoTitle: '',
@@ -101,6 +108,7 @@ function postToDraft(post: BlogPost): EditorDraft {
     coverImage: post.coverImage,
     category: post.category || 'Guides',
     tagsInput: post.tags.join(', '),
+    faqs: (post.faqs || []).map((f) => ({ ...f })),
     author: post.author || 'VectorCraft Editorial',
     status: post.status,
     seoTitle: post.seoTitle || '',
@@ -114,6 +122,8 @@ export function BlogAdminClient() {
   const [password, setPassword] = useState('');
   const [authError, setAuthError] = useState<string | null>(null);
   const [loggingIn, setLoggingIn] = useState(false);
+
+  const [activeTab, setActiveTab] = useState<'blog' | 'pages'>('blog');
 
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [loadingPosts, setLoadingPosts] = useState(false);
@@ -277,6 +287,9 @@ export function BlogAdminClient() {
         .split(',')
         .map((t) => t.trim())
         .filter(Boolean),
+      faqs: draft.faqs
+        .map((f) => ({ q: f.q.trim(), a: f.a.trim() }))
+        .filter((f) => f.q && f.a),
       author: draft.author.trim() || 'VectorCraft Editorial',
       status: targetStatus,
       seoTitle: draft.seoTitle.trim(),
@@ -418,18 +431,19 @@ export function BlogAdminClient() {
 
       <header className="admin-header">
         <div>
-          <span className="eyebrow">Content Studio</span>
-          <h1>Blog Admin Panel</h1>
+          <span className="eyebrow">Content &amp; SEO Studio</span>
+          <h1>VectorCraft Admin Panel</h1>
           <p className="admin-subtitle">
-            {publishedCount} published · {draftCount} drafts — changes go live immediately on{' '}
-            <Link href="/blog">/blog</Link> and <code>/sitemap.xml</code>.
+            {publishedCount} published posts · {draftCount} drafts · {EDITABLE_PAGES.length} editable pages — all changes update live HTML &amp; JSON-LD immediately.
           </p>
         </div>
 
         <div className="admin-header-actions">
-          <button type="button" className="btn btn-primary btn-sm" onClick={handleNewPost}>
-            <FilePlus2 size={14} /> New Article
-          </button>
+          {activeTab === 'blog' && (
+            <button type="button" className="btn btn-primary btn-sm" onClick={handleNewPost}>
+              <FilePlus2 size={14} /> New Article
+            </button>
+          )}
           <Link
             href="/blog"
             target="_blank"
@@ -444,23 +458,46 @@ export function BlogAdminClient() {
         </div>
       </header>
 
-      {banner && (
-        <div
-          className={`admin-alert ${
-            banner.type === 'ok' ? 'admin-alert-ok' : 'admin-alert-err'
-          }`}
+      <nav className="admin-tabs" aria-label="Admin sections">
+        <button
+          type="button"
+          className={`admin-tab-btn${activeTab === 'blog' ? ' active' : ''}`}
+          onClick={() => setActiveTab('blog')}
         >
-          {banner.type === 'ok' && <CheckCircle2 size={15} />}
-          <span>{banner.text}</span>
-          {banner.type === 'ok' && draft.status === 'published' && draft.slug && (
-            <Link href={`/blog/${draft.slug}`} target="_blank" className="admin-alert-link">
-              Open Article ↗
-            </Link>
-          )}
-        </div>
-      )}
+          <FileText size={14} />
+          Blog Posts ({posts.length})
+        </button>
+        <button
+          type="button"
+          className={`admin-tab-btn${activeTab === 'pages' ? ' active' : ''}`}
+          onClick={() => setActiveTab('pages')}
+        >
+          <Globe size={14} />
+          Pages &amp; SEO Content ({EDITABLE_PAGES.length})
+        </button>
+      </nav>
 
-      <div className="admin-layout">
+      {activeTab === 'pages' ? (
+        <PagesSeoEditor token={token} />
+      ) : (
+        <>
+          {banner && (
+            <div
+              className={`admin-alert ${
+                banner.type === 'ok' ? 'admin-alert-ok' : 'admin-alert-err'
+              }`}
+            >
+              {banner.type === 'ok' && <CheckCircle2 size={15} />}
+              <span>{banner.text}</span>
+              {banner.type === 'ok' && draft.status === 'published' && draft.slug && (
+                <Link href={`/blog/${draft.slug}`} target="_blank" className="admin-alert-link">
+                  Open Article ↗
+                </Link>
+              )}
+            </div>
+          )}
+
+          <div className="admin-layout">
         {/* Left Sidebar: Posts List */}
         <aside className="admin-sidebar" aria-label="All blog posts">
           <div className="admin-search-box">
@@ -788,6 +825,14 @@ export function BlogAdminClient() {
             </div>
           </div>
 
+          {/* Per-Article Custom FAQs */}
+          <FaqListEditor
+            faqs={draft.faqs}
+            onChange={(nextFaqs) => setDraft((d) => ({ ...d, faqs: nextFaqs }))}
+            title="Article FAQs (Optional)"
+            helperText="Add custom FAQs specific to this blog post. Leave empty to fall back to the default /blog FAQs."
+          />
+
           {/* SEO & SERP Preview */}
           <details className="admin-seo-panel">
             <summary>SEO Metadata &amp; Google Snippet Preview</summary>
@@ -829,6 +874,8 @@ export function BlogAdminClient() {
           </details>
         </section>
       </div>
+        </>
+      )}
     </main>
   );
 }

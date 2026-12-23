@@ -19,12 +19,16 @@ from pydantic import BaseModel, Field
 from app import blog_store
 from app.blog_store import (
     create_post,
+    delete_page_override,
     delete_post,
+    get_page_override,
     get_post_by_id,
     get_post_by_slug,
     init_blog_db,
+    list_page_overrides,
     list_posts,
     update_post,
+    upsert_page_override,
 )
 
 router = APIRouter(tags=["blog"])
@@ -84,6 +88,11 @@ class AdminLoginRequest(BaseModel):
     password: str = Field(..., min_length=1)
 
 
+class FaqItemModel(BaseModel):
+    q: str = Field(default="", max_length=300)
+    a: str = Field(default="", max_length=2000)
+
+
 class BlogPostInput(BaseModel):
     title: str = Field(..., min_length=2, max_length=200)
     slug: Optional[str] = Field(default=None, max_length=120)
@@ -92,6 +101,7 @@ class BlogPostInput(BaseModel):
     coverImage: Optional[str] = Field(default="", max_length=500)
     category: Optional[str] = Field(default="Guides", max_length=60)
     tags: List[str] = Field(default_factory=list)
+    faqs: List[FaqItemModel] = Field(default_factory=list)
     author: Optional[str] = Field(default="VectorCraft Editorial", max_length=80)
     status: Literal["draft", "published"] = "draft"
     seoTitle: Optional[str] = Field(default="", max_length=160)
@@ -106,10 +116,20 @@ class BlogPostUpdate(BaseModel):
     coverImage: Optional[str] = Field(default=None, max_length=500)
     category: Optional[str] = Field(default=None, max_length=60)
     tags: Optional[List[str]] = None
+    faqs: Optional[List[FaqItemModel]] = None
     author: Optional[str] = Field(default=None, max_length=80)
     status: Optional[Literal["draft", "published"]] = None
     seoTitle: Optional[str] = Field(default=None, max_length=160)
     seoDescription: Optional[str] = Field(default=None, max_length=320)
+
+
+class PageOverrideInput(BaseModel):
+    pageKey: str = Field(..., min_length=1, max_length=160)
+    seoTitle: Optional[str] = Field(default="", max_length=160)
+    seoDescription: Optional[str] = Field(default="", max_length=360)
+    h1: Optional[str] = Field(default="", max_length=220)
+    subtitle: Optional[str] = Field(default="", max_length=600)
+    faqs: Optional[List[FaqItemModel]] = None
 
 
 # -------------------- Public Blog Endpoints --------------------
@@ -263,3 +283,42 @@ async def admin_upload_image(
         "width": width,
         "height": height,
     }
+
+
+# -------------------- Page SEO & FAQ Override Endpoints --------------------
+
+
+@router.get("/api/pages/overrides")
+def public_list_page_overrides() -> Dict[str, Any]:
+    return {"overrides": list_page_overrides()}
+
+
+@router.get("/api/pages/override")
+def public_get_page_override(key: str = Query(..., min_length=1)) -> Dict[str, Any]:
+    return {"override": get_page_override(key)}
+
+
+@router.get("/api/admin/pages")
+def admin_list_pages(_: None = Depends(require_admin)) -> Dict[str, Any]:
+    return {"overrides": list_page_overrides()}
+
+
+@router.put("/api/admin/pages")
+def admin_upsert_page(
+    payload: PageOverrideInput,
+    _: None = Depends(require_admin),
+) -> Dict[str, Any]:
+    key = payload.pageKey.strip()
+    if not key.startswith("/"):
+        raise HTTPException(status_code=400, detail="pageKey must start with '/'.")
+    saved = upsert_page_override(key, payload.model_dump())
+    return {"override": saved}
+
+
+@router.delete("/api/admin/pages")
+def admin_reset_page(
+    key: str = Query(..., min_length=1),
+    _: None = Depends(require_admin),
+) -> Dict[str, Any]:
+    deleted = delete_page_override(key.strip())
+    return {"reset": True, "existed": deleted, "pageKey": key.strip()}

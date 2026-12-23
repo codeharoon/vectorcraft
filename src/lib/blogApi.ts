@@ -1,3 +1,8 @@
+export interface FaqItem {
+  q: string;
+  a: string;
+}
+
 export interface BlogPost {
   id: string;
   slug: string;
@@ -7,6 +12,7 @@ export interface BlogPost {
   coverImage: string;
   category: string;
   tags: string[];
+  faqs: FaqItem[];
   author: string;
   status: 'draft' | 'published';
   seoTitle: string;
@@ -36,10 +42,21 @@ export interface BlogPostPayload {
   coverImage?: string;
   category?: string;
   tags?: string[];
+  faqs?: FaqItem[];
   author?: string;
   status: 'draft' | 'published';
   seoTitle?: string;
   seoDescription?: string;
+}
+
+export interface PageOverride {
+  pageKey: string;
+  seoTitle: string;
+  seoDescription: string;
+  h1: string;
+  subtitle: string;
+  faqs: FaqItem[] | null;
+  updatedAt?: string;
 }
 
 const BACKEND_ORIGIN =
@@ -221,4 +238,70 @@ export async function adminUploadBlogImage(
     width: number;
     height: number;
   };
+}
+
+// ---------------- Page SEO & FAQ Override Helpers ----------------
+
+export async function fetchPageOverride(
+  pageKey: string,
+): Promise<PageOverride | null> {
+  try {
+    const url = new URL('/api/pages/override', BACKEND_ORIGIN);
+    url.searchParams.set('key', pageKey);
+    const res = await fetch(url.toString(), { cache: 'no-store' });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { override: PageOverride | null };
+    return data.override ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function adminFetchPageOverrides(
+  token: string,
+): Promise<Record<string, PageOverride>> {
+  const res = await fetch('/api/admin/pages', {
+    headers: { Authorization: `Bearer ${token}` },
+    cache: 'no-store',
+  });
+  if (!res.ok) {
+    throw new Error(await parseError(res, 'Failed to load page SEO overrides'));
+  }
+  const data = (await res.json()) as { overrides: Record<string, PageOverride> };
+  return data.overrides || {};
+}
+
+export async function adminSavePageOverride(
+  token: string,
+  payload: PageOverride,
+): Promise<PageOverride> {
+  const res = await fetch('/api/admin/pages', {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    throw new Error(await parseError(res, 'Failed to save page settings'));
+  }
+  const data = (await res.json()) as { override: PageOverride };
+  return data.override;
+}
+
+export async function adminResetPageOverride(
+  token: string,
+  pageKey: string,
+): Promise<void> {
+  const res = await fetch(
+    `/api/admin/pages?key=${encodeURIComponent(pageKey)}`,
+    {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    },
+  );
+  if (!res.ok) {
+    throw new Error(await parseError(res, 'Failed to reset page settings'));
+  }
 }
