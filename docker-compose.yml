@@ -14,10 +14,27 @@ services:
     build:
       context: .
       dockerfile: deploy/Dockerfile.web
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://vectorcraft.app}
     container_name: vectorcraft-web
     restart: unless-stopped
+    environment:
+      - NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL:-https://vectorcraft.app}
+      - BACKEND_INTERNAL_URL=http://api:8000
     depends_on:
       api:
         condition: service_healthy
+    expose:
+      - "3000"
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: vectorcraft-nginx
+    restart: unless-stopped
+    depends_on:
+      - api
+      - web
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
     ports:
       - "${WEB_PORT:-80}:80"

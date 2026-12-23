@@ -1,3 +1,5 @@
+'use client';
+
 import React, { createContext, useCallback, useContext, useState } from 'react';
 import type { VectorizeOptions } from '../engine';
 

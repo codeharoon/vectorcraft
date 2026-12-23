@@ -1,0 +1,26 @@
+import type { Metadata } from 'next';
+import { SvgOptimizerPage } from '@/components/tools/SvgOptimizerPage';
+import { buildPageMetadata, buildSoftwareJsonLd } from '@/lib/seo';
+
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Free SVG Optimizer & Minifier — Compress & Clean SVG Code | VectorCraft',
+  description:
+    'Minify and clean SVG files online by stripping editor metadata, comments, empty groups, and excess decimal precision with live byte savings.',
+  path: '/tools/svg-optimizer',
+  keywords: ['minify svg', 'compress svg', 'svg cleaner online'],
+});
+
+export default function Page() {
+  const jsonLd = buildSoftwareJsonLd({
+    name: 'VectorCraft SVG Optimizer & Minifier',
+    description:
+      'Free online SVG cleaner and minifier removing editor junk and shrinking SVG file sizes.',
+    path: '/tools/svg-optimizer',
+  });
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <SvgOptimizerPage />
+    </>
+  );
+}

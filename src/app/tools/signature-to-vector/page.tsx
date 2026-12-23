@@ -1,0 +1,26 @@
+import type { Metadata } from 'next';
+import { SignatureToVectorPage } from '@/components/tools/SignatureToVectorPage';
+import { buildPageMetadata, buildSoftwareJsonLd } from '@/lib/seo';
+
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Free Signature to Vector & Transparent PNG Maker | VectorCraft',
+  description:
+    'Convert a photo of a handwritten signature on paper—or draw one directly—into a crisp transparent PNG or scalable SVG for contracts, stamps, and laser engraving.',
+  path: '/tools/signature-to-vector',
+  keywords: ['signature to png', 'transparent signature maker', 'convert signature to svg'],
+});
+
+export default function Page() {
+  const jsonLd = buildSoftwareJsonLd({
+    name: 'VectorCraft Signature to Vector & Transparent PNG Maker',
+    description:
+      'Remove paper shadows from photographed signatures or sign on a pad and export transparent PNG or Vector SVG for free.',
+    path: '/tools/signature-to-vector',
+  });
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <SignatureToVectorPage />
+    </>
+  );
+}

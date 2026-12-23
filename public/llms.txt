@@ -1,0 +1,35 @@
+# VectorCraft — Free Online Image to Vector & Maker Toolkit
+
+> VectorCraft is a 100% free, no-signup, watermark-free web studio for converting raster images (PNG, JPG, WebP, GIF, BMP up to 30 MB) into clean shared-boundary vector graphics (SVG, AutoCAD R2000 DXF, PostScript EPSF-3.0, native Vector PDF 1.4, and clean upscaled PNG), plus 12 specialized image cleanup, SVG editing, and maker utilities.
+
+## Core Studio
+- `/` — Full Image-to-Vector Studio with synchronized zoom/pan split comparison, wireframe outlines + anchor nodes, live color palette editor (recolor, hide, merge), outer-mask flood-fill background removal, and 5-format vector export.
+- `/tools` — Complete directory of all 24 free converters and utilities.
+
+## Raster-to-Vector Format & Maker Converters (12 Dedicated Tools)
+- `/png-to-svg` — Convert transparent PNG logos & graphics into clean multi-color SVG paths.
+- `/jpg-to-svg` — Convert compressed JPG/JPEG logos to SVG with anti-aliasing halo suppression & speckle cleanup.
+- `/webp-to-svg` — Convert WebP stickers & illustrations to editable SVG.
+- `/gif-to-svg` — Convert flat-palette GIF icons & logos to crisp SVG.
+- `/bmp-to-svg` — Convert uncompressed BMP bitmaps to lightweight SVG.
+- `/jpg-to-eps` — Convert JPG logos into true Encapsulated PostScript (EPSF-3.0) vector files.
+- `/png-to-eps` — Convert transparent PNG artwork into print-ready EPSF-3.0 vectors.
+- `/png-to-pdf` — Convert PNG graphics into native resolution-independent Vector PDF 1.4.
+- `/png-to-dxf` — Convert PNG logos & diagrams into closed AutoCAD R2000 DXF LWPOLYLINE cut files.
+- `/cricut-svg` — Create non-overlapping color-layered SVG cut files for Cricut Design Space, Silhouette, and HTV vinyl.
+- `/laser-dxf` — Prepare hairline-stroke DXF & SVG cut files for LightBurn, Glowforge, xTool, and CNC routers.
+- `/logo-to-vector` — Rebuild pixelated brand logos into print-ready SVG, EPS, and Vector PDF master files.
+
+## Free Pre-Processing, SVG & Maker Utilities (12 Dedicated Tools)
+- `/tools/background-remover` — Strip outer or color-matched backgrounds into transparent PNGs with soft edge feathering.
+- `/tools/upscaler` — Upscale blurry logos 2x or 4x while removing JPEG artifacts and sharpening edges.
+- `/tools/palette-extractor` — Extract dominant HEX, RGB, HSL colors, CSS variables, and downloadable SVG swatch strips.
+- `/tools/svg-optimizer` — Strip editor metadata, XML comments, empty groups, and excess decimals to minify SVG files.
+- `/tools/svg-to-png` — Rasterize any SVG to custom print DPI (72, 150, 300, 600 DPI) with transparent or solid fill.
+- `/tools/signature-to-vector` — Upload a photo of a handwritten signature (with paper-shadow removal) or draw directly on a pad to export transparent PNG or SVG.
+- `/tools/photo-to-line-art` — Convert photos into vector Line Art Sketches (coloring books, tattoos) or Bold Stencils (Cricut, engraving).
+- `/tools/halftone-generator` — Generate vector SVG halftone dots, diamonds, or engraving lines at 0°–45° screen angles for DTF & screen printing.
+- `/tools/favicon-generator` — Package multi-size `favicon.ico` (16/32/48px), Apple Touch 180px, Android 192/512px, `site.webmanifest`, and HTML tags in one ZIP.
+- `/tools/mockup-generator` — Preview SVG/PNG logos on a crewneck t-shirt, ceramic coffee mug, or letterpress business card and export PNG.
+- `/tools/svg-editor` — Recolor any uploaded SVG live, flip, rotate, adjust canvas padding, and export SVG or PNG.
+- `/tools/batch-vectorizer` — Bulk vectorize up to 20 images at once into a single ZIP of SVG, DXF, PDF, or EPS files.

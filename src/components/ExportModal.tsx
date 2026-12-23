@@ -1,5 +1,7 @@
+'use client';
+
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useRouter } from 'next/navigation';
 import { Check, Copy, Download, Shirt, X } from 'lucide-react';
 import {
   buildSvgString,
@@ -41,7 +43,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   antiGapStroke,
   onClose,
 }) => {
-  const navigate = useNavigate();
+  const router = useRouter();
   const { setMockupLogo } = useTransfer();
 
   const [format, setFormat] = useState<ExportFormat>(initialFormat);
@@ -80,7 +82,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
     const dataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
     setMockupLogo({ srcUrl: dataUrl, filename: `${cleanStem}.svg` });
     onClose();
-    navigate('/tools/mockup-generator');
+    router.push('/tools/mockup-generator');
   };
 
   const handleDownload = async () => {

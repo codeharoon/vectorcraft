@@ -1,16 +1,19 @@
+'use client';
+
 import React, { useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { ChevronDown, Grid2x2, PenTool, Sparkles } from 'lucide-react';
 import { CONVERTER_SEO_ROUTES, UTILITY_TOOLS } from '../data/seoRoutes';
 
 export const SiteNav: React.FC = () => {
-  const location = useLocation();
+  const pathname = usePathname() || '/';
   const [openMenu, setOpenMenu] = useState<'converters' | 'tools' | null>(null);
   const navRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setOpenMenu(null);
-  }, [location.pathname]);
+  }, [pathname]);
 
   useEffect(() => {
     const onDocClick = (e: MouseEvent) => {
@@ -22,15 +25,15 @@ export const SiteNav: React.FC = () => {
     return () => document.removeEventListener('mousedown', onDocClick);
   }, []);
 
-  const isHome = location.pathname === '/';
-  const isConverter = CONVERTER_SEO_ROUTES.some((r) => r.path === location.pathname);
-  const isTool = location.pathname.startsWith('/tools/');
+  const isHome = pathname === '/';
+  const isConverter = CONVERTER_SEO_ROUTES.some((r) => r.path === pathname);
+  const isTool = pathname.startsWith('/tools/');
 
   return (
     <nav ref={navRef} className="site-nav" aria-label="Primary navigation">
       <div className="site-nav-inner">
         <div className="site-nav-left">
-          <Link to="/" className="brand-mark" id="nav-brand-home">
+          <Link href="/" className="brand-mark" id="nav-brand-home">
             <div className="brand-icon" aria-hidden="true">
               <PenTool size={15} />
             </div>
@@ -39,7 +42,7 @@ export const SiteNav: React.FC = () => {
 
           <div className="site-nav-links">
             <Link
-              to="/"
+              href="/"
               id="nav-studio"
               className={`nav-link ${isHome ? 'active' : ''}`}
             >
@@ -64,9 +67,9 @@ export const SiteNav: React.FC = () => {
                   {CONVERTER_SEO_ROUTES.map((route) => (
                     <Link
                       key={route.slug}
-                      to={route.path}
+                      href={route.path}
                       className={`nav-menu-item ${
-                        location.pathname === route.path ? 'active' : ''
+                        pathname === route.path ? 'active' : ''
                       }`}
                     >
                       <span className="nav-menu-title">{route.shortTitle}</span>
@@ -90,7 +93,7 @@ export const SiteNav: React.FC = () => {
                 }
               >
                 <Sparkles size={13} />
-                Cleanup &amp; Utilities
+                Free Tools
                 <ChevronDown size={13} />
               </button>
               {openMenu === 'tools' && (
@@ -98,9 +101,9 @@ export const SiteNav: React.FC = () => {
                   {UTILITY_TOOLS.map((tool) => (
                     <Link
                       key={tool.id}
-                      to={tool.path}
+                      href={tool.path}
                       className={`nav-menu-item ${
-                        location.pathname === tool.path ? 'active' : ''
+                        pathname === tool.path ? 'active' : ''
                       }`}
                     >
                       <span className="nav-menu-title">{tool.title}</span>
@@ -108,8 +111,8 @@ export const SiteNav: React.FC = () => {
                     </Link>
                   ))}
                   <div className="nav-menu-divider" />
-                  <Link to="/tools" className="nav-menu-item">
-                    <span className="nav-menu-title">Browse All Tools &amp; Converters →</span>
+                  <Link href="/tools" className="nav-menu-item">
+                    <span className="nav-menu-title">Browse All 24 Free Tools →</span>
                   </Link>
                 </div>
               )}
@@ -119,7 +122,7 @@ export const SiteNav: React.FC = () => {
 
         <div className="site-nav-right">
           <Link
-            to="/tools"
+            href="/tools"
             id="nav-all-tools"
             className="btn btn-secondary btn-sm"
             style={{ textDecoration: 'none' }}
