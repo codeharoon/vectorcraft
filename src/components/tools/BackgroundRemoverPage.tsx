@@ -84,8 +84,9 @@ export const BackgroundRemoverPage: React.FC = () => {
       srcUrl: result.pngDataUrl,
       filename: `${stem}-transparent.png`,
       presetOptions: { removeBackground: false },
+      returnPath: '/tools/background-remover',
     });
-    router.push('/');
+    router.push('/editor');
   };
 
   return (

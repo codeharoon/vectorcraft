@@ -140,12 +140,13 @@ export const EDITABLE_PAGES: EditablePageDefault[] = [
     pageKey: '/',
     label: 'Home — Core Vectorizer',
     group: 'Core',
-    supportsHeroCopy: false,
+    supportsHeroCopy: true,
     seoTitle: 'VectorCraft — Free Image to Vector Converter (SVG, DXF, EPS, Vector PDF)',
     seoDescription:
       'Convert PNG, JPG, WebP, GIF, and BMP images into clean shared-boundary SVG, AutoCAD DXF, EPSF-3.0, and native Vector PDF files for free—no login or watermarks.',
-    h1: 'VectorCraft Image to Vector Converter',
-    subtitle: '',
+    h1: 'Online Image Vectorizer for All Your Needs',
+    subtitle:
+      'Convert PNG, JPG, WebP, GIF, and BMP images into crisp vectors — anytime, anywhere.',
     faqs: HOME_DEFAULT_FAQS,
   },
   {

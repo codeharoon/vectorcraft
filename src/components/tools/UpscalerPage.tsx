@@ -82,8 +82,9 @@ export const UpscalerPage: React.FC = () => {
       srcUrl: result.pngDataUrl,
       filename: `${stem}-${scale}x-clean.png`,
       presetOptions: { maxDimension: 760 },
+      returnPath: '/tools/upscaler',
     });
-    router.push('/logo-to-vector');
+    router.push('/editor');
   };
 
   return (

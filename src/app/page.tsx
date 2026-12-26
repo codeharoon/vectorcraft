@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { FaqSection } from '@/components/FaqSection';
+import { HeroDropzone } from '@/components/HeroDropzone';
 import { ToolsDirectoryGrid } from '@/components/ToolsDirectoryGrid';
-import { VectorizerStudio } from '@/components/VectorizerStudio';
 import { getResolvedPageContent } from '@/lib/pageContent';
 import { buildPageMetadata, buildSoftwareJsonLd } from '@/lib/seo';
 
@@ -40,9 +40,18 @@ export default async function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      {/* Compact Centered Vectorizer Studio */}
-      <div className="home-studio-wrap">
-        <VectorizerStudio routeKey="home" initialDemoId="wolf" />
+      {/* Screenshot-1 Clean Centered Hero & Crimson Dropzone -> opens /editor */}
+      <div className="home-drop-wrap">
+        <HeroDropzone
+          heading={resolved.h1 || 'Online Image Vectorizer for All Your Needs'}
+          subtitle={
+            resolved.subtitle ||
+            'Convert PNG, JPG, WebP, GIF, and BMP images into crisp vectors — anytime, anywhere.'
+          }
+          dropLabel="Drop your Image here"
+          sizeNote="PNG, JPG, WebP, GIF, BMP · Size up to 30 MB"
+          returnPath="/"
+        />
       </div>
 
       {/* Multi-Column Color-Badged Tools Directory */}

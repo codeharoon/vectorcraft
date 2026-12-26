@@ -2,12 +2,16 @@
 
 import React, { createContext, useCallback, useContext, useState } from 'react';
 import type { VectorizeOptions } from '../engine';
+import type { ExportFormat } from '../components/ExportModal';
 
 export interface PendingTransfer {
-  blob: Blob;
+  blob?: Blob;
   srcUrl: string;
   filename: string;
+  demoId?: string;
   presetOptions?: Partial<VectorizeOptions>;
+  defaultExportFormat?: ExportFormat;
+  returnPath?: string;
 }
 
 export interface PendingMockup {

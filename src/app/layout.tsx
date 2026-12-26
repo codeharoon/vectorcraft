@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { Instrument_Sans, JetBrains_Mono } from 'next/font/google';
-import { SiteFooter } from '@/components/SiteFooter';
-import { SiteNav } from '@/components/SiteNav';
+import { AppChrome } from '@/components/AppChrome';
 import { TransferProvider } from '@/context/TransferContext';
 import { SITE_URL } from '@/lib/seo';
 import './globals.css';
@@ -50,11 +49,7 @@ export default function RootLayout({
     >
       <body suppressHydrationWarning>
         <TransferProvider>
-          <div className="app-frame">
-            <SiteNav />
-            <div className="app-content">{children}</div>
-            <SiteFooter />
-          </div>
+          <AppChrome>{children}</AppChrome>
         </TransferProvider>
       </body>
     </html>

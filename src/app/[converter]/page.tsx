@@ -3,8 +3,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ChevronRight } from 'lucide-react';
 import { FaqSection } from '@/components/FaqSection';
+import { HeroDropzone } from '@/components/HeroDropzone';
 import { ToolsDirectoryGrid } from '@/components/ToolsDirectoryGrid';
-import { VectorizerStudio } from '@/components/VectorizerStudio';
 import { CONVERTER_SEO_ROUTES, getConverterRoute } from '@/data/seoRoutes';
 import { getResolvedPageContent } from '@/lib/pageContent';
 import { buildPageMetadata, buildSoftwareJsonLd } from '@/lib/seo';
@@ -66,7 +66,7 @@ export default async function ConverterPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      {/* Server-Rendered SEO Hero Above the Interactive Studio */}
+      {/* Server-Rendered SEO Hero Above the Dropzone */}
       <section className="seo-hero">
         <div className="seo-hero-inner">
           <nav className="seo-breadcrumb" aria-label="Breadcrumb">
@@ -104,14 +104,15 @@ export default async function ConverterPage({
         </div>
       </section>
 
-      {/* Embedded Live Interactive Vectorizer Pre-Configured for this Route */}
-      <section className="seo-studio-wrap" aria-label={`${route.shortTitle} Workspace`}>
-        <VectorizerStudio
-          routeKey={route.slug}
-          initialDemoId={route.defaultDemoId}
+      {/* Clean Upload Dropzone -> Opens Full-Screen Dark /editor Pre-Configured for this Format */}
+      <section className="seo-studio-wrap" aria-label={`${route.shortTitle} Upload`}>
+        <HeroDropzone
+          compactHeader
+          dropLabel={`Drop your ${route.inputLabel} file here`}
+          sizeNote={`Exports ${route.outputLabel} · PNG, JPG, WebP, GIF, BMP up to 30 MB`}
           presetOptions={route.presetOptions}
           defaultExportFormat={route.defaultExportFormat}
-          embedded
+          returnPath={route.path}
         />
       </section>
 

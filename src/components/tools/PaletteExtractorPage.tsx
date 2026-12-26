@@ -74,8 +74,9 @@ export const PaletteExtractorPage: React.FC = () => {
         autoColors,
         colorCount: result ? result.swatches.length : colorCount,
       },
+      returnPath: '/tools/palette-extractor',
     });
-    router.push('/');
+    router.push('/editor');
   };
 
   return (
